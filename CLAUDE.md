@@ -1,5 +1,52 @@
 # STICK LIFE (antes STICK FIT) — Bitácora del proyecto
 
+## v4.0.0 — fuera el gimnasio; conteo sin entrar; Gasolina; cabecera §7 (2026-12-12)
+
+Pedido del Señor Stick: el gimnasio desaparece del todo (rutinas, ejercicios, nutrición, medidas),
+quedan los hábitos; poder editar y eliminar hábitos; los de varias veces al día sin entrar a una
+hoja («si me paso de clicks se reinicia»); un menú nuevo de **Gasolina** con su historial de Notion
+importado y un «Nuevo registro» que pida una cosa a la vez; y arriba sin logo ni «STICK LIFE».
+**Deroga las decisiones 2, 3 y 7 de v3.0.0 y toda la v3.1.0** (hábito «Entrenar»).
+
+- **Gimnasio fuera del código:** ~2.000 líneas de JS y su CSS borradas (vistas Entreno, Calendario,
+  Rutinas, Ejercicios, Nutrición, Perfil, rescate de `stickfit-v1`, portada). El archivo pasó de
+  4.099 a ~2.040 líneas. **Los datos viejos del gimnasio (`routines`, `days`, `history`,
+  `weightLog`, `measures`…) siguen en `sticklife-v1` sin interfaz**: no se borra lo registrado. El
+  hábito fijo «Entrenar» se filtra al cargar (no tenía registro propio, leía `S.days`).
+- **Dock:** `Hoy · Hábitos · Gasolina · Resumen` (ids `inicio`, `habitos`, `gasolina`, `resumen`).
+- **Cabecera §7 del UI SYSTEM:** solo dos controles, Recargar (izquierda) y Ajustes (derecha). Sin
+  logo ni nombre. El tema Oscuro/Claro, el respaldo y la importación de gasolina viven en la hoja
+  **Ajustes** (`abrirAjustes`). Sin portada: se entra directo a Hoy.
+- **Conteo sin entrar** (`vdSumar`, `vdPorToques`): los hábitos de cantidad con meta ≤ 20
+  (`VD_TOQUES_MAX`) muestran un botón con anillo que se llena; cada toque suma 1, al llegar a la
+  meta se marca y un toque de más vuelve a 0. Funciona igual en las celdas de la vista Semana.
+  Mantener presionado 450 ms abre la hoja para un valor exacto. Metas grandes (8.000 pasos) siguen
+  con su hoja.
+- **Editar / eliminar a la vista:** botón «Editar» en Hábitos abre `vdHojaGestion`: una fila por
+  hábito con lápiz y papelera (eliminar pide confirmación). El editor completo sigue igual.
+- **Gasolina** (`S.gas[] = {id, fecha, valor, trip, km}`): cuatro cifras (gasto del mes, costo por
+  km, promedio al mes, días entre tanqueos y km/mes), barras de gasto de 12 meses, registros por
+  mes. **Costo por km** = lo tanqueado hasta el penúltimo ÷ los trips desde el segundo (el trip de
+  un tanqueo mide lo que rindió la gasolina del anterior). Un registro sale con «revisar» si el
+  odómetro no avanza o difiere del trip en más de 40 km. **Nuevo registro** paso a paso: monto (con
+  atajos 50/75/100/150 mil) → trip → kilometraje (sugiere el último + trip) → confirmar con fecha.
+  Tocar un registro lo edita o elimina.
+- **Importar de Notion** (`gasImportar`): CSV exportado de la base GASOLINA (columnas FECHA, VALOR,
+  TRIP, KM, en cualquier orden; fechas inglés/español/dd-mm/ISO; «$150,000.00» o «150.000»), por
+  archivo o pegado. No duplica (misma fecha, monto y km). El CSV de los 34 registros (dic-2025 a
+  dic-2026) quedó en `Downloads\gasolina-notion\gasolina-notion.csv`.
+- **Datos de Notion por revisar** (salen marcados «revisar»): 2026-01-01 km 111.582 (debería rondar
+  110.894), 2026-03-16 trip 112 y km 375 (parecen invertidos o mal escritos), 2026-05-16 avanzó
+  229 km con trip 362. Se importaron tal cual.
+- `conTransicion` cambia directo si la pestaña está oculta (la transición se abortaba y Hoy quedaba
+  vacía al abrir en segundo plano); el arranque usa `_go` sin transición. Caché SW `sticklife-v2`.
+
+**Verificado en vivo** (375×812 y 768×1024, oscuro y claro): ciclo 1→7→hecho→0 del contador con
+el anillo y el % del día, hoja Gestionar y confirmación de eliminar, importación (34 leídos, 2
+duplicados omitidos, 6 marcados para revisar), asistente de cuatro pasos con kilometraje sugerido,
+Ajustes con cambio de tema, sin desborde horizontal.
+
+
 ## v3.3.0 — solo hábitos; vista Año con metas de racha (2026-11-24)
 
 El Señor Stick probó el panel y dijo que **no le gustan el ánimo ni las prioridades**: por ahora

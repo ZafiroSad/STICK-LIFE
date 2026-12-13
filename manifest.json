@@ -1,7 +1,7 @@
 {
   "name": "STICK LIFE",
   "short_name": "STICK LIFE",
-  "description": "Panel de vida: hábitos diarios, ánimo, prioridades y cuerpo",
+  "description": "Hábitos diarios y registro de gasolina",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
