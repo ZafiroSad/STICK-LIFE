@@ -1,5 +1,27 @@
 # STICK LIFE (antes STICK FIT) — Bitácora del proyecto
 
+## Estado actual (resumen al 2026-12-13)
+**Qué es:** Panel de vida personal PWA (antes STICK FIT), centrado en hábitos diarios con conteo por toques y mapa anual, más registro y métricas de gasolina con importación CSV de Notion.
+**Versión y fecha:** v4.0.0 — 2026-12-12 (commit `8197a6d`: `feat: v4.0 — fuera el gimnasio, conteo sin entrar, Gasolina con importación de Notion y cabecera §7`).
+**Dónde está cada cosa:**
+- `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build ni dependencias).
+- `manifest.json` y `service-worker.js` (caché `sticklife-v2`): configuración PWA offline; datos en `localStorage` (`sticklife-v1`).
+- `tools/gen-icons.ps1`: regenera `LOGO.png` y los PNG de íconos si cambia el logo.
+- Despliegue: GitHub Pages directo desde `main` de `ZafiroSad/STICK-LIFE` (`https://zafirosad.github.io/STICK-LIFE/`), sin workflows.
+- Pruebas: verificación manual en vivo por HTTP local (375×812 y 768×1024, temas oscuro y claro).
+**Decisiones vigentes que no se re-litigan:**
+- Un solo `index.html` sin build + `localStorage` (`sticklife-v1`), servido en GitHub Pages desde `main`.
+- Solo hábitos (sin ánimo, prioridades ni módulo de gimnasio) y Gasolina; los datos viejos se conservan sin interfaz.
+- Dock de 4 vistas (`Hoy · Hábitos · Gasolina · Resumen`) y cabecera mínima §7 (Recargar y Ajustes, sin logo ni título).
+- Visual: oscuro v3 «Negro puro» (`#000`, tarjetas `#1c1c1e`, sin grano ni masas) y claro v2 «Campo y Vidrio»; prefijo `vd-` en el panel.
+- Rachas y porcentajes siempre derivados del log; metas de cantidad ≤ 20 suman por toque directo sin abrir hoja.
+**Pendientes:**
+- Revisar en la app los registros de gasolina importados de Notion marcados «revisar» (6 en total, entre ellos 2026-01-01, 2026-03-16 y 2026-05-16).
+- Reinstalar la app en la pantalla de inicio del celular (y de la familia) desde la URL `/STICK-LIFE/`.
+- Recordatorios de hábitos: no implementados (PWA sin servidor).
+- `.claude/launch.json` permanece en la carpeta por error previo (protegida) e ignorada en git.
+> Resumen hecho con AGY y revisado por Claude Code (2026-12-13). El historial completo sigue debajo: buscar con Grep, no leerlo entero.
+
 ## v4.0.0 — fuera el gimnasio; conteo sin entrar; Gasolina; cabecera §7 (2026-12-12)
 
 Pedido del Señor Stick: el gimnasio desaparece del todo (rutinas, ejercicios, nutrición, medidas),
@@ -488,10 +510,10 @@ atlético, magro y funcional —no de culturista— mediante sobrecarga progresi
 repositorio. Los objetivos se describen por sus características físicas, no por referencias.
 
 ## Ubicación
-`C:\Users\kevin\Documents\KEVIN\02. WORK\03. STICK INDUSTRIES\01. STICK SUITE\05. STICK LIFE\` (antes `05. STICK FIT`, renombrada el 2026-11-24; movida desde Downloads
+`C:\Users\kevin\Documents\KEVIN\05. STICK INDUSTRIES\01. STICK SUITE\05. STICK LIFE\` (antes `05. STICK FIT`, renombrada el 2026-11-24; movida desde Downloads
 el 2026-08-01, junto a las demás apps de la familia Stick).
 
-## Estado actual — ESTABLE (Tier 1 y 2 completos)
+## Estado (detalle) — ESTABLE (Tier 1 y 2 completos)
 - **Versión:** 1.19.0 — **UI SYSTEM v2 «Campo y Vidrio» + modo claro**.
 - v1.19.0 (2026-08-09, migración v2): quinta y última app de la familia migrada al
   `STICK_UI_SYSTEM.md` v2, cuyo referente visual es ahora el **PORTAFOLIO** de Kevin Gil.
