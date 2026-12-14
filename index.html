@@ -507,9 +507,22 @@ body:not([data-p="app"]) #app,body:not([data-p="app"]) #dock{display:none}
 .lg-google{width:100%;padding:15px 22px;font-size:13px}
 .lg-pie{margin:20px 0 0;font-size:10px;letter-spacing:.04em;color:var(--zinc-600)}
 /* Cuenta en Ajustes (§11: la identidad va primero, cerrar sesión al final) */
-.aj-cuenta{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:18px;background:var(--v-fondo-2)}
-.aj-avatar{width:44px;height:44px;flex:none;border-radius:999px;background:var(--tinta);color:var(--contratinta);
-  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.aj-cuenta{display:flex;align-items:center;gap:12px;margin-top:12px}
+/* Avatar (§7 y §11): foto real de Google si existe; si no, círculo de iniciales con gradiente. */
+.av{flex:none;border-radius:999px;border:1px solid var(--linea);overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(to top right,#3f3f46,#71717a);color:#fff;font-weight:800;user-select:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.aj-avatar{width:48px;height:48px;font-size:17px}
+.hd-avatar{width:40px;height:40px;padding:0;border:none;background:none;border-radius:999px;cursor:pointer;flex:none;
+  transition:transform .15s var(--suave)}
+.hd-avatar:active{transform:scale(.95)}
+.hd-avatar .av{width:100%;height:100%;font-size:12px}
+@media (min-width:640px){ .hd-avatar{width:36px;height:36px} }
+.aj-fila{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;margin-bottom:8px;
+  border-radius:18px;background:var(--v-fondo-2);border:none;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--tinta);text-align:left}
+.aj-fila .der{font-size:12px;font-weight:500;color:var(--zinc-500)}
+.aj-fila.salir{color:var(--rose,#fb7185);justify-content:flex-start}
+.aj-bloque{border-top:1px solid var(--linea);margin-top:18px;padding-top:14px}
 .aj-correo{font-size:12px;color:var(--zinc-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ════════════════════════════════════════════════════════════════════
@@ -813,9 +826,7 @@ html:not(.light) .gs-row{border-color:transparent}
       <button class="btn-tema" id="btnRecargar" aria-label="Recargar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
       </button>
-      <button class="btn-tema" id="btnAjustes" aria-label="Ajustes">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      </button>
+      <button class="hd-avatar" id="btnAjustes" aria-label="Ajustes y perfil"></button>
     </div>
   </header>
 
@@ -1823,8 +1834,13 @@ function renderDock(inmediato){
   if(inmediato){void pildora.offsetWidth;pildora.style.transition="";}
 }
 let ultimaPestana="inicio";
+/* Cambio de pestaña SIN View Transition (v5.0.1). Con ella pasaban tres cosas a la vez:
+   la vista nueva entraba dos veces (la transición del navegador y luego `animate-page`, que
+   seguía a medio camino cuando la primera terminaba: se veía un salto); el dock quedaba como
+   una foto fija mientras duraba, así que la píldora no viajaba, aparecía ya en camino; y el
+   scroll suave arrancaba dentro de la foto. Ahora entra solo `animate-page` y el dock va en vivo. */
 function go(v){
-  conTransicion(()=>_go(v));
+  _go(v);
 }
 function _go(v){
   curView=v;
@@ -1834,11 +1850,10 @@ function _go(v){
   const el=$("#v-"+v);el.classList.add("on");
   /* Solo la vista visible lleva el nombre: dos elementos con el mismo view-transition-name a la
      vez hacen que el navegador aborte la transicion entera sin avisar. */
-  el.style.viewTransitionName="vista";
   el.classList.remove("animate-page");void el.offsetWidth;el.classList.add("animate-page");
   ({inicio:renderInicio,habitos:renderHabitos,gasolina:renderGasolina,resumen:renderResumen})[v]();
   renderDock();
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo(0,0);   // directo: la vista nueva siempre empieza arriba
 }
 
 /* ---------- Sheet helpers ---------- */
@@ -1882,8 +1897,8 @@ function toast(msg){$("#toastMsg").textContent=msg;$("#toast").classList.add("sh
    S.gas[] = {id, fecha:"AAAA-MM-DD", valor:pesos, trip:km, km:odómetro}
    El trip se pone en cero al tanquear, así que el trip anotado en un tanqueo mide lo que rindió
    la gasolina del ANTERIOR. Por eso el costo por km se calcula como (lo tanqueado hasta el
-   penúltimo) ÷ (los trips desde el segundo). El historial vino de Notion (base GASOLINA:
-   FECHA, VALOR, TRIP, KM) y se importa con el CSV que exporta Notion. */
+   penúltimo) ÷ (los trips desde el segundo). El historial vino de Notion (base GASOLINA) y se cargó
+   una sola vez con `supabase/importar-gasolina-notion.sql`; la app ya no importa CSV (v5.0.1). */
 function gasLista(){if(!Array.isArray(S.gas))S.gas=[];return S.gas;}
 function gasOrden(){return gasLista().slice().sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.km||0)-(b.km||0));}
 const fmtCOP=n=>"$"+Math.round(+n||0).toLocaleString("es-CO");
@@ -1925,9 +1940,8 @@ function renderGasolina(){
     <button class="btn-primary vd-mini" data-gnuevo="1">+ Nuevo registro</button></div>`;
   if(!o.length){
     h+=`<div class="card vd-empty"><div class="h3">Aún no hay registros</div>
-      <p class="sub" style="margin:6px 0 14px">Trae tu historial de Notion o empieza con el próximo tanqueo.</p>
-      <div style="display:flex;gap:8px"><button class="btn-secondary" style="flex:1" data-gimp="1">Importar de Notion</button>
-      <button class="btn-primary" style="flex:1" data-gnuevo="1">Nuevo registro</button></div></div>`;
+      <p class="sub" style="margin:6px 0 14px">Empieza con tu próximo tanqueo.</p>
+      <button class="btn-primary" style="width:100%" data-gnuevo="1">Nuevo registro</button></div>`;
     $("#v-gasolina").innerHTML=h;return gasBind();
   }
   h+=`<div class="stat-grid list-stagger">
@@ -1954,15 +1968,14 @@ function renderGasolina(){
         ${IC.chevron}</button>`;
     });
   });
-  h+=`</div><button class="btn-secondary section-gap" data-gimp="1" style="width:100%">Importar de Notion</button>`;
+  h+=`</div>`;
   $("#v-gasolina").innerHTML=h;
   gasBind();
 }
 function gasBind(){
   $("#v-gasolina").onclick=e=>{
-    const t=e.target.closest("[data-gnuevo],[data-gimp],[data-gid],[data-gmes]");if(!t)return;
+    const t=e.target.closest("[data-gnuevo],[data-gid],[data-gmes]");if(!t)return;
     if(t.dataset.gnuevo)return gasNuevo();
-    if(t.dataset.gimp)return gasImportar();
     if(t.dataset.gid)return gasEditar(t.dataset.gid);
     if(t.dataset.gmes){
       const m=t.dataset.gmes,rs=gasLista().filter(r=>r.fecha.slice(0,7)===m);
@@ -2067,103 +2080,41 @@ function gasEditar(id){
     onConfirm:()=>{S.gas=gasLista().filter(x=>x!==r);save();closeSheet();toast("Registro eliminado");renderGasolina();}});
 }
 
-/* ---------- Importar el CSV que exporta Notion ----------
-   Notion: abrir la base GASOLINA → ··· → Exportar → CSV. Columnas reconocidas, sin importar
-   mayúsculas ni el orden: FECHA, VALOR (o MONTO), TRIP y KM (o KILOMETRAJE). Las fechas pueden
-   venir como "December 7, 2025", "7 de diciembre de 2025", "07/12/2025" o "2025-12-07". Un
-   registro con la misma fecha, monto y kilometraje que uno existente no se duplica. */
-function gasCSV(txt){
-  const filas=[];let f=[],c="",q=false;
-  txt=String(txt).replace(/^﻿/,"");
-  const sep=(txt.split("\n")[0].match(/;/g)||[]).length>(txt.split("\n")[0].match(/,/g)||[]).length?";":(txt.split("\n")[0].includes("\t")?"\t":",");
-  for(let i=0;i<txt.length;i++){
-    const ch=txt[i];
-    if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}
-    else if(ch==='"')q=true;
-    else if(ch===sep){f.push(c);c="";}
-    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&txt[i+1]==="\n")i++;f.push(c);c="";if(f.some(x=>x.trim()))filas.push(f);f=[];}
-    else c+=ch;
-  }
-  f.push(c);if(f.some(x=>x.trim()))filas.push(f);
-  return filas;
-}
-const GAS_MES={jan:1,ene:1,feb:2,mar:3,apr:4,abr:4,may:5,jun:6,jul:7,aug:8,ago:8,sep:9,set:9,oct:10,nov:11,dec:12,dic:12};
-function gasFecha(s){
-  s=String(s||"").trim().toLowerCase();let m;
-  const iso=(y,mo,d)=>mo>=1&&mo<=12&&d>=1&&d<=31?`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`:"";
-  if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return iso(m[1],+m[2],+m[3]);
-  if((m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))){const a=+m[1],b=+m[2];return b>12?iso(m[3],a,b):iso(m[3],b,a);}
-  if((m=s.match(/^([a-zé]{3})[a-zé]*\.?\s+(\d{1,2}),?\s+(\d{4})/)))return iso(m[3],GAS_MES[m[1]],+m[2]);
-  if((m=s.match(/^(\d{1,2})\s+(?:de\s+)?([a-zé]{3})[a-zé]*\.?\s+(?:de\s+)?(\d{4})/)))return iso(m[3],GAS_MES[m[2]],+m[1]);
-  return "";
-}
-function gasLeerCSV(txt){
-  const filas=gasCSV(txt);if(filas.length<2)return {err:"El archivo no trae registros"};
-  const cab=filas[0].map(x=>x.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,""));
-  const col=(...n)=>cab.findIndex(x=>n.includes(x));
-  const iF=col("FECHA","DATE"),iV=col("VALOR","MONTO","PRECIO"),iT=col("TRIP"),iK=col("KM","KILOMETRAJE","ODOMETRO");
-  if(iF<0||iV<0)return {err:"No encontré las columnas FECHA y VALOR"};
-  const regs=[],malas=[];
-  filas.slice(1).forEach((f,n)=>{
-    const fecha=gasFecha(f[iF]),valor=gasLimpioNum(f[iV]);
-    if(!fecha||!(valor>0)){malas.push(n+2);return;}
-    regs.push({fecha,valor,trip:iT>=0?gasLimpioNum(f[iT],true):0,km:iK>=0?gasLimpioNum(f[iK]):0});
-  });
-  return {regs,malas};
-}
-function gasImportar(){
-  openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">Importar de Notion</div><button class="close-x" data-close>×</button></div>
-    <p class="sub" style="font-size:12px;margin:6px 0 14px">En Notion abre la base <b>GASOLINA</b> → <b>···</b> → <b>Exportar</b> → formato <b>CSV</b>, y elige aquí ese archivo. También puedes pegar el texto del CSV.</p>
-    <button class="btn-primary" id="giArch" style="width:100%">Elegir archivo CSV</button>
-    <input type="file" id="giFile" accept=".csv,text/csv,.txt,text/plain" style="display:none">
-    <div class="field" style="margin-top:14px"><label>O pega el CSV</label><textarea id="giTxt" rows="4" placeholder="FECHA,VALOR,TRIP,KM"></textarea></div>
-    <button class="btn-secondary" id="giPegar" style="width:100%">Revisar texto pegado</button>
-    <div id="giRes"></div>`);
-  const revisar=txt=>{
-    const r=gasLeerCSV(txt),box=$("#giRes");
-    if(r.err){box.innerHTML=`<p class="sub gs-aviso">${r.err}.</p>`;return;}
-    const ya=gasLista(),nuevos=r.regs.filter(x=>!ya.some(y=>y.fecha===x.fecha&&y.valor===x.valor&&(y.km||0)===(x.km||0)));
-    box.innerHTML=`<div class="gs-resumen" style="margin-top:16px">
-        <div><span>Registros leídos</span><b>${r.regs.length}</b></div>
-        <div><span>Nuevos</span><b>${nuevos.length}</b></div>
-        <div><span>Ya estaban</span><b>${r.regs.length-nuevos.length}</b></div>
-        ${r.malas.length?`<div><span>Filas sin fecha o monto</span><b>${r.malas.length}</b></div>`:""}</div>
-      ${nuevos.length?`<button class="btn-primary" id="giOk" style="width:100%;margin-top:14px">Importar ${nuevos.length} ${nuevos.length===1?"registro":"registros"}</button>`:""}`;
-    const ok=$("#giOk");
-    if(ok)ok.onclick=()=>{nuevos.forEach(x=>ya.push(Object.assign({id:nuevoId()},x)));save();closeSheet();
-      toast(`${nuevos.length} registros importados`);if(curView==="gasolina")renderGasolina();else go("gasolina");};
-  };
-  $("#giArch").onclick=()=>$("#giFile").click();
-  $("#giFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>revisar(rd.result);rd.readAsText(f);};
-  $("#giPegar").onclick=()=>{const t=$("#giTxt").value.trim();if(!t)return toast("Pega el texto del CSV");revisar(t);};
-}
-
 /* ---------- Ajustes (cabecera §7: lo que no es recargar vive aquí) ---------- */
+/* Quién es: nombre, correo, iniciales y foto (la de Google viene en user_metadata). */
+function datosUsuario(){
+  const m=(USUARIO&&USUARIO.user_metadata)||{},nombre=m.full_name||m.name||"Mi cuenta";
+  const ini=nombre.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"S";
+  return {nombre,correo:(USUARIO&&USUARIO.email)||"",ini,foto:m.avatar_url||m.picture||""};
+}
+/* Si la foto no carga (sin conexión, enlace vencido) quedan las iniciales. */
+function avatarHTML(cls){
+  const u=datosUsuario();
+  return `<div class="av ${cls||""}">${u.foto?`<img src="${escH(u.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${escH(u.ini)}'))">`:escH(u.ini)}</div>`;
+}
+function pintarAvatar(){const b=$("#btnAjustes");if(b)b.innerHTML=avatarHTML();}
+/* Orden fijo del sistema (§11): identidad → Preferencias (tema primero) → lo propio → cerrar sesión. */
 function abrirAjustes(){
   const claro=document.documentElement.classList.contains("light");
-  const meta=(USUARIO&&USUARIO.user_metadata)||{},nombre=meta.full_name||meta.name||"Mi cuenta",correo=(USUARIO&&USUARIO.email)||"";
-  const pend=hayPendientes();
+  const u=datosUsuario(),pend=hayPendientes();
   openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">Ajustes</div><button class="close-x" data-close>×</button></div>
-    <div class="aj-cuenta"><div class="aj-avatar">${escH((nombre[0]||"S").toUpperCase())}</div>
-      <div style="min-width:0"><div class="h3" style="font-size:14px">${escH(nombre)}</div><div class="aj-correo">${escH(correo)}</div></div></div>
-    <span class="vd-lbl">Tema</span>
-    <div class="vd-seg mini"><button data-tema="0" class="${claro?"":"on"}">Oscuro</button><button data-tema="1" class="${claro?"on":""}">Claro</button></div>
-    <span class="vd-lbl">Tus datos</span>
-    <p class="sub" style="font-size:12px;margin:0 0 10px">Tus hábitos y la gasolina se guardan en tu cuenta: se ven igual en cualquier dispositivo donde inicies sesión. ${pend?`<b style="color:var(--amber)">Hay cambios de este dispositivo que aún no suben.</b>`:"Todo está sincronizado."}</p>
-    <div style="display:flex;gap:8px"><button class="btn-secondary" style="flex:1" id="ajExp">Exportar respaldo</button>
-      <button class="btn-secondary" style="flex:1" id="ajImp">Restaurar</button></div>
-    <input type="file" id="ajFile" accept="application/json,.json" style="display:none">
-    <span class="vd-lbl">Gasolina</span>
-    <button class="btn-secondary" style="width:100%" id="ajGas">Importar registros de Notion</button>
-    <div style="border-top:1px solid var(--linea);margin-top:22px;padding-top:16px">
-      <button class="btn-danger" style="width:100%" id="ajSalir">Cerrar sesión</button></div>
-    <p class="label-mono" style="text-align:center;margin-top:18px;color:var(--zinc-600)">STICK LIFE · v5.0</p>`);
-  $("#sheet").onclick=e=>{const b=e.target.closest("[data-tema]");if(!b)return;
-    ponerTema(b.dataset.tema==="1");$("#sheet").querySelectorAll("[data-tema]").forEach(x=>x.classList.toggle("on",x===b));};
+    <div class="aj-cuenta">${avatarHTML("aj-avatar")}
+      <div style="min-width:0"><div class="h3" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(u.nombre)}</div><div class="aj-correo">${escH(u.correo)}</div></div></div>
+    <div class="aj-bloque"><span class="vd-lbl" style="margin-top:0">Preferencias</span>
+      <button class="aj-fila" id="ajTema"><span>Tema ${claro?"claro":"oscuro"}</span><span class="der">Cambiar</span></button></div>
+    <div class="aj-bloque"><span class="vd-lbl" style="margin-top:0">Tus datos</span>
+      <p class="sub" style="font-size:12px;margin:0 0 10px">Tus hábitos y la gasolina se guardan en tu cuenta: se ven igual en cualquier dispositivo donde inicies sesión. ${pend?`<b style="color:var(--amber)">Hay cambios de este dispositivo que aún no suben.</b>`:"Todo está sincronizado."}</p>
+      <button class="aj-fila" id="ajExp"><span>Exportar respaldo</span><span class="der">Descargar</span></button>
+      <button class="aj-fila" id="ajImp"><span>Restaurar respaldo</span><span class="der">Elegir archivo</span></button>
+      <input type="file" id="ajFile" accept="application/json,.json" style="display:none"></div>
+    <div class="aj-bloque">
+      <button class="aj-fila salir" id="ajSalir">Cerrar sesión</button></div>
+    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.0.1</p>`);
+  $("#ajTema").onclick=()=>{const c=!document.documentElement.classList.contains("light");ponerTema(c);
+    $("#ajTema").firstElementChild.textContent="Tema "+(c?"claro":"oscuro");};
   $("#ajExp").onclick=exportData;
   $("#ajImp").onclick=()=>$("#ajFile").click();
   $("#ajFile").onchange=e=>{const f=e.target.files[0];if(f)importData(f);};
-  $("#ajGas").onclick=gasImportar;
   $("#ajSalir").onclick=()=>confirmSheet({title:"Cerrar sesión",
     message:hayPendientes()?"Hay cambios de este dispositivo que aún no suben a tu cuenta. Si cierras sesión ahora se pierden.":"Tus datos quedan guardados en tu cuenta. Para volver a verlos inicia sesión de nuevo.",
     cta:"Cerrar sesión",danger:true,onConfirm:cerrarSesion});
@@ -2200,7 +2151,7 @@ async function cerrarSesion(){
 /* Con sesión: primero sube lo que este dispositivo tenga pendiente, luego trae lo de la cuenta.
    Sin conexión se abre con la copia local y la subida queda para después. */
 async function entrar(user){
-  USUARIO=user;
+  USUARIO=user;pintarAvatar();
   const hayCache=cargarCache();
   if(!hayCache){S=estadoInicial();BASE=estadoInicial();}
   if(!navigator.onLine&&hayCache)return mostrarApp();
