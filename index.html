@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#15161b">
+<meta name="theme-color" content="#070708">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="STICK LIFE">
@@ -27,12 +27,12 @@
 <script>try{if(localStorage.getItem('stick:tema')==='claro')document.documentElement.classList.add('light')}catch(e){}</script>
 <style>
 /* ============================================================
-   STICK LIFE — sistema visual STICK v3 (oscuro «Negro puro» · claro «Campo y Vidrio») en CSS puro
+   STICK LIFE — sistema visual STICK v4 (oscuro «Grafito con luz» · claro «Campo y Vidrio») en CSS puro
    ============================================================ */
 :root{
   /* v3 «Negro puro» (STICK UI SYSTEM, 2026-11-14) en OSCURO: negro real, grises neutros de sistema
      de Apple y colores de sistema de iOS. Mismos nombres que la escala zinc; el claro no cambió. */
-  --bg:#000000; --bg-2:#000000; --bg-3:#000000;
+  --bg:#070708; --bg-2:#0c0d10; --bg-3:#050506;
   --zinc-950:#000000; --zinc-900:#1c1c1e; --zinc-850:#242426; --zinc-800:#2c2c2e;
   --zinc-750:#343436; --zinc-700:#3a3a3c; --zinc-650:#444446; --zinc-600:#58585c;
   --zinc-550:#6c6c70; --zinc-500:#8e8e93; --zinc-450:#a1a1a6; --zinc-400:#b4b4b9;
@@ -58,22 +58,24 @@
 
   /* v3: en oscuro la tarjeta es una placa opaca #1c1c1e sin borde, filo ni sombra (como Wallet).
      Los nombres --v-* se conservan porque todo el CSS los consume; el claro trae su vidrio. */
-  --v-fondo:#1c1c1e;
-  --v-fondo-2:#2c2c2e;                 /* superficie dentro de otra superficie */
-  --v-borde:transparent;
-  --v-blur:none;
-  --v-filo:0 0 0 0 transparent;
-  --v-sombra:0 0 0 0 transparent;
-  --linea:rgba(84,84,88,.55); --linea-fuerte:rgba(120,120,128,.60);
+  /* v4 «Grafito con luz» (2026-12-14): vidrio ahumado, el mismo material del claro. */
+  --v-fondo:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.035) 100%);
+  --v-fondo-2:rgba(255,255,255,.085);  /* superficie dentro de otra superficie */
+  --v-solido:linear-gradient(180deg,#1d1e22 0%,#151619 100%);  /* lo mismo, opaco */
+  --v-borde:rgba(255,255,255,.07);
+  --v-blur:blur(16px) saturate(125%);
+  --v-filo:inset 0 1px 0 0 rgba(255,255,255,.11);
+  --v-sombra:0 26px 60px -34px rgba(0,0,0,.95);
+  --linea:rgba(255,255,255,.085); --linea-fuerte:rgba(255,255,255,.18);
 
   /* Masas del campo: en oscuro no hay campo (no se pintan ni se animan, ver más abajo) */
-  --masa-1:hsl(220 8% 62% / .26); --masa-2:hsl(30 8% 64% / .18);
-  --masa-3:hsl(30 6% 58% / .16);  --masa-4:hsl(200 8% 60% / .16);
-  --masa-op:0; --grano-op:0;
+  --masa-1:hsl(214 46% 56% / .22); --masa-2:hsl(32 60% 56% / .13);
+  --masa-3:hsl(214 30% 50% / .14); --masa-4:hsl(32 30% 50% / .08);
+  --masa-op:1; --grano-op:.05;
 
   /* Superficies internas (filas, celdas, chips dentro de una tarjeta): un escalón de gris. */
-  --sup:#2c2c2e;
-  --sup-2:#3a3a3c;
+  --sup:rgba(255,255,255,.085);
+  --sup-2:rgba(255,255,255,.14);
   --brd:var(--v-borde);
 }
 
@@ -90,6 +92,7 @@ html.light{
 
   --v-fondo:linear-gradient(148deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.62) 44%,rgba(255,255,255,.78) 100%);
   --v-fondo-2:rgba(255,255,255,.70);
+  --v-solido:linear-gradient(148deg,rgba(255,255,255,.94),rgba(250,251,252,.90) 44%,rgba(255,255,255,.94));
   --v-blur:blur(16px) saturate(175%);
   --v-borde:rgba(21,22,27,.10);
   --v-filo:inset 0 1px 0 rgba(255,255,255,.90),inset 0 -1px 0 rgba(21,22,27,.045),
@@ -119,8 +122,8 @@ body{
 
 /* ── EL CAMPO — lo que sustituye al fondo plano (STICK_UI_SYSTEM.md 4.0) ── */
 .campo{position:fixed;inset:-420px 0;z-index:0;pointer-events:none;overflow:hidden;will-change:transform;
-  background:radial-gradient(130% 85% at 50% -12%,rgba(196,204,220,.07),transparent 62%),
-             linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 48%,var(--bg-3) 100%)}
+  background:radial-gradient(120% 70% at 50% -18%,#23262d 0%,transparent 62%),
+             linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 55%,var(--bg-3) 100%)}
 html.light .campo{background:radial-gradient(130% 85% at 50% -12%,rgba(21,22,27,.045),transparent 62%),
              linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 48%,var(--bg-3) 100%)}
 /* Solo se anima translate: animar scale re-rasteriza el desenfoque en cada cuadro */
@@ -175,8 +178,8 @@ button,input,select,textarea{font-family:inherit}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes item{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes scaleUp{from{opacity:0;transform:scale(.93) translateY(12px);filter:blur(3px)}to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
-@keyframes page{from{opacity:0;transform:translateY(20px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-.animate-page{animation:page .40s var(--ease) both}
+@keyframes page{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.animate-page{animation:page .22s var(--ease) both}
 .list-stagger>*{animation:item .38s var(--ease) both}
 .list-stagger>*:nth-child(1){animation-delay:0ms}
 .list-stagger>*:nth-child(2){animation-delay:55ms}
@@ -314,16 +317,20 @@ html.light nav.dock{
   background:color-mix(in srgb, #ffffff 80%, transparent);border-color:rgba(21,22,27,.10);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 40px rgba(21,22,27,.14),0 4px 14px rgba(21,22,27,.08);
 }
-/* La pildora es UN solo elemento que se desplaza: sin esto, el fondo
-   desaparecia de una pestana y reaparecia en otra, y la barra se sentia
-   como botones sueltos en vez de un control con posicion actual. El JS
-   solo escribe --px (posicion) y --pw (ancho); el muelle lo pone el CSS. */
-.dock-pildora{
-  position:absolute;top:6px;bottom:6px;left:0;border-radius:999px;
-  background:var(--tinta);pointer-events:none;
-  width:var(--pw,0px);transform:translate3d(var(--px,0px),0,0);
-  transition:transform var(--t-muelle) var(--muelle),width var(--t-muelle) var(--muelle);
+/* Píldora por recorte (G15, pasada v5): una copia clara del dock, encima, de la que solo se ve
+   el trozo que deja el `clip-path`. El borde que va adelante llega en 0,36 s y el de atrás en
+   0,55 s: se estira y se recoge, sin rebote. El JS solo escribe --dl y --dr (los dos recortes). */
+@property --dl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --dr{syntax:'<length>';inherits:false;initial-value:0px}
+.dock-capa{
+  position:absolute;inset:0;border-radius:999px;display:flex;align-items:center;gap:4px;padding:6px;
+  background:var(--tinta);color:var(--contratinta);pointer-events:none;
+  clip-path:inset(6px var(--dr) 6px var(--dl) round 999px);
+  transition:--dl var(--tl,.36s) var(--ease),--dr var(--tr,.36s) var(--ease);
 }
+.dock-capa.quieta{transition:none}
+.dock-capa span{padding:10px 16px;display:flex;align-items:center;justify-content:center}
+.dock-capa svg{width:16px;height:16px;stroke-width:2.4}
 .dock-btn{position:relative;z-index:1;padding:10px 16px;border:none;background:transparent;cursor:pointer;
   border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;
   color:var(--zinc-400);transition:color .15s var(--suave)}
@@ -333,8 +340,53 @@ html.light nav.dock{
    `aria-label` y `title`: el lector de pantalla y el tooltip lo dan igual,
    sin ensanchar el dock ni competir con el icono. */
 .dock-btn .dl{display:none}
-.dock-btn.on{color:var(--contratinta)}
-@media (prefers-reduced-motion:reduce){ .dock-pildora{transition:none} }
+.dock-btn:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){ .dock-capa,.riel-pildora{transition:none} }
+
+/* ── Riel lateral (G17, §9): la navegación en computador y tableta ──
+   El mismo dock de vidrio, de pie y flotando a la izquierda. Bajo 768 px no existe: manda el dock. */
+nav.riel{
+  position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:50;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:999px;
+  background:rgba(28,28,30,.72);backdrop-filter:blur(40px) saturate(180%);
+  -webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.2),
+    0 16px 48px rgba(0,0,0,.55),0 4px 16px rgba(0,0,0,.3);
+}
+html.light nav.riel{
+  background:color-mix(in srgb, #ffffff 80%, transparent);border-color:rgba(21,22,27,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 40px rgba(21,22,27,.14),0 4px 14px rgba(21,22,27,.08);
+}
+.riel-pildora{position:absolute;left:6px;top:0;width:40px;height:40px;border-radius:999px;background:var(--tinta);
+  pointer-events:none;transform:translate3d(0,var(--py,6px),0);transition:transform .36s var(--ease)}
+.riel-boton{position:relative;z-index:1;width:40px;height:40px;flex-shrink:0;border:none;border-radius:999px;
+  background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--zinc-400);transition:color var(--t-hover) var(--suave),transform var(--t-toque) var(--ease)}
+.riel-boton svg{width:18px;height:18px;stroke-width:2.2}
+.riel-boton:active{transform:scale(.94)}
+.riel-boton.on{color:var(--contratinta)}
+.riel-sep{width:20px;height:1px;margin:4px 0;background:var(--linea-fuerte);flex-shrink:0}
+.riel-rotulo{position:absolute;left:calc(100% + 14px);top:50%;transform:translate(-6px,-50%);opacity:0;
+  pointer-events:none;white-space:nowrap;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;
+  color:var(--contratinta);background:var(--tinta);box-shadow:0 10px 26px -12px rgba(0,0,0,.45);
+  transition:opacity var(--t-hover) var(--suave),transform var(--t-menu) var(--ease)}
+@media (hover:hover){
+  .riel-boton:not(.on):hover{color:var(--zinc-100)}
+  .riel-boton:hover .riel-rotulo{opacity:1;transform:translate(0,-50%)}
+}
+.riel-boton:focus-visible .riel-rotulo{opacity:1;transform:translate(0,-50%)}
+body:not([data-p="app"]) nav.riel{display:none}
+@media (max-width:767px){ nav.riel{display:none} }
+@media (min-width:768px){ nav.dock{display:none} #app{padding-left:92px;padding-bottom:48px} }
+
+/* El campo se detiene cuando la app no se ve (§17.8 bis) */
+html.en-reposo .masa{animation-play-state:paused}
+/* En pantallas pequeñas el vidrio se pinta opaco: sin `backdrop-filter` el desplazamiento no se traba */
+@media (max-width:900px){
+  .card,.btn-tema,.btn-secondary,.icon-btn{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  .card{background:var(--v-solido)}
+  .masa{filter:blur(56px)}
+}
 
 .notice{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:16px;margin-top:14px;cursor:pointer;
   background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.32);transition:.2s var(--ease)}
@@ -699,29 +751,30 @@ html.light .vd-row{background:rgba(255,255,255,.72)}
 @media (prefers-reduced-motion:reduce){ .vd-rank .br i{animation:none} }
 
 /* ════════════════════════════════════════════════════════════════════
-   OSCURO v3 «Negro puro» (2026-11-24, desde STICK UI SYSTEM §25)
-   Los tokens de :root ya hacen casi todo; esto corrige las piezas que
-   traían un blanco translúcido escrito a mano (sobre negro real se
-   volvían casi invisibles). Solo en oscuro: el claro no se toca.
+   OSCURO v4 «Grafito con luz» (2026-12-14, desde STICK UI SYSTEM §25)
+   Los tokens de :root hacen casi todo; esto ajusta las piezas con color
+   escrito a mano. Solo en oscuro: el claro no se toca.
    ════════════════════════════════════════════════════════════════════ */
 html:not(.light){color-scheme:dark}
-html:not(.light) .masa,html:not(.light) .grano{display:none}
-html:not(.light) .campo{background:#000}
-/* Piezas sueltas sobre la página = placa de tarjeta */
-html:not(.light) .vd-row,html:not(.light) .stat{background:var(--v-fondo);border-color:transparent}
-/* Piezas dentro de una tarjeta o control = un escalón más de gris */
+/* Piezas sueltas sobre la página = vidrio de tarjeta */
+html:not(.light) .vd-row,html:not(.light) .stat{background:var(--v-fondo);border-color:var(--v-borde)}
+/* Piezas dentro de una tarjeta o control = un escalón más de luz */
 html:not(.light) .chip,html:not(.light) .fchip:not(.sel),
 html:not(.light) .field input,html:not(.light) .field select,html:not(.light) .field textarea{background:var(--v-fondo-2);border-color:transparent}
-html:not(.light) .field input:focus,html:not(.light) .field select:focus,html:not(.light) .field textarea:focus{background:#3a3a3c;box-shadow:none}
-/* Las celdas y el segmentado viven sobre la página o dentro de tarjetas: escalón propio */
+html:not(.light) .field input:focus,html:not(.light) .field select:focus,html:not(.light) .field textarea:focus{background:rgba(255,255,255,.13);box-shadow:none}
 html:not(.light) .vd-seg{background:var(--v-fondo)}
 html:not(.light) .vd-seg.mini{background:var(--v-fondo-2)}
 html:not(.light) .card .vd-seg.mini,html:not(.light) .sheet .vd-seg.mini{background:var(--v-fondo-2)}
-/* Dock y hojas: opacos, como el .glass-dock y el .panel-solido del núcleo */
+/* Dock y hojas: lo que se monta encima es opaco (.panel-solido del núcleo) */
 html:not(.light) nav.dock{background:rgba(28,28,30,.72);border-color:rgba(255,255,255,.09)}
-html:not(.light) .sheet{background:#1c1c1e;border-color:transparent}
+html:not(.light) .sheet{background:var(--v-solido);border-color:var(--v-borde)}
 html:not(.light) .sheet .vd-row,html:not(.light) .sheet .stat,
 html:not(.light) .card .stat,html:not(.light) .card .vd-row{background:var(--v-fondo-2)}
+@media (max-width:900px){
+  html:not(.light) nav.dock{background:rgba(28,28,30,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html:not(.light) .vd-row,html:not(.light) .stat{background:var(--v-solido)}
+  html:not(.light) .card .stat,html:not(.light) .card .vd-row{background:var(--v-fondo-2)}
+}
 /* ════════════════════════════════════════════════════════════════════
    APÉNDICE v4.0 — conteo sin entrar, gestión de hábitos y Gasolina
    ════════════════════════════════════════════════════════════════════ */
@@ -839,7 +892,9 @@ html:not(.light) .gs-row{border-color:transparent}
 </div>
 
 <!-- Dock -->
-<nav class="dock" id="dock"></nav>
+<nav class="dock" id="dock" aria-label="Secciones"></nav>
+<!-- Riel: la misma navegación en computador y tableta (G17) -->
+<nav class="riel" id="riel" aria-label="Secciones"></nav>
 
 </div><!-- /.lienzo -->
 
@@ -1801,37 +1856,54 @@ Object.assign(IC,{
    una sola pildora que VIAJA, como el `layoutId` de las apps React). */
 function montarDock(){
   const dock=$("#dock");
-  dock.innerHTML='<span class="dock-pildora" id="dockPildora"></span>'+
-    VIEWS.map(([id,l])=>`<button class="dock-btn${id===curView?" on":""}" data-view="${id}" title="${l}" aria-label="${l}">${IC[id]}<span class="dl">${l}</span></button>`).join("");
-  dock.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{if(b.dataset.view!==curView)go(b.dataset.view);});
-  // Al cambiar de ancho (girar el telefono, abrir/cerrar teclado) las
-  // etiquetas aparecen o desaparecen y los botones cambian de ancho: la
-  // pildora tiene que volver a medirse o queda corrida.
+  dock.innerHTML=VIEWS.map(([id,l])=>`<button class="dock-btn" data-view="${id}" title="${l}" aria-label="${l}">${IC[id]}<span class="dl">${l}</span></button>`).join("")+
+    '<div class="dock-capa quieta" id="dockCapa" aria-hidden="true">'+VIEWS.map(([id])=>`<span>${IC[id]}</span>`).join("")+'</div>';
+  /* Riel: las mismas vistas, un separador y el mando de Ajustes. */
+  const riel=$("#riel");
+  riel.innerHTML='<span class="riel-pildora" id="rielPildora"></span>'+
+    VIEWS.map(([id,l])=>`<button class="riel-boton" data-view="${id}" aria-label="${l}">${IC[id]}<span class="riel-rotulo">${l}</span></button>`).join("")+
+    '<span class="riel-sep"></span><button class="riel-boton" id="rielAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="riel-rotulo">Ajustes</span></button>';
+  document.querySelectorAll("#dock [data-view],#riel [data-view]").forEach(b=>b.onclick=()=>{if(b.dataset.view!==curView)go(b.dataset.view);});
+  $("#rielAjustes").onclick=()=>abrirAjustes();
+  // Al cambiar de ancho (girar el teléfono, pasar de celular a escritorio) hay que volver a medir.
   window.addEventListener("resize",()=>renderDock(true),{passive:true});
   renderDock(true);
 }
 function renderDock(inmediato){
-  const dock=$("#dock");if(!dock)return;
-  const pildora=$("#dockPildora");if(!pildora)return;
-  let activo=null;
   const marcado=pestanaDe(curView)||ultimaPestana;
-  dock.querySelectorAll("[data-view]").forEach(b=>{
-    const on=b.dataset.view===marcado;
-    b.classList.toggle("on",on);
-    b.setAttribute("aria-current",on?"page":"false");
-    if(on)activo=b;
-  });
-  if(!activo)return;
-  // Con `#app` todavia en display:none (portada), todo mide 0: colocar la
-  // pildora ahi la dejaria naciendo en el borde izquierdo. Se sale y ya se
-  // volvera a llamar al mostrar la app.
-  if(activo.offsetWidth===0)return;
-  // La primera colocacion va sin transicion: si no, la pildora entra
-  // volando desde el borde izquierdo la primera vez que carga la app.
-  if(inmediato){pildora.style.transition="none";}
-  pildora.style.setProperty("--px",activo.offsetLeft+"px");
-  pildora.style.setProperty("--pw",activo.offsetWidth+"px");
-  if(inmediato){void pildora.offsetWidth;pildora.style.transition="";}
+  const marcar=(raiz)=>{let activo=null;
+    raiz.querySelectorAll("[data-view]").forEach(b=>{
+      const on=b.dataset.view===marcado;
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-current",on?"page":"false");
+      if(on)activo=b;
+    });return activo;};
+  /* Riel: una píldora que baja o sube hasta el botón activo. */
+  const riel=$("#riel"),rp=$("#rielPildora");
+  if(riel&&rp){
+    const a=marcar(riel);
+    if(a&&a.offsetWidth){
+      if(inmediato)rp.style.transition="none";
+      rp.style.setProperty("--py",a.offsetTop+"px");
+      if(inmediato){void rp.offsetWidth;rp.style.transition="";}
+    }
+  }
+  /* Dock: se mueven los dos recortes de la copia clara. Con el dock oculto todo mide 0: se sale. */
+  const dock=$("#dock"),capa=$("#dockCapa");if(!dock||!capa)return;
+  const activo=marcar(dock);
+  if(!activo||activo.offsetWidth===0)return;
+  const izq=activo.offsetLeft,der=dock.clientWidth-activo.offsetLeft-activo.offsetWidth;
+  const antes=parseFloat(capa.style.getPropertyValue("--dl"));
+  // La primera colocación va sin transición: si no, la píldora entra volando.
+  capa.classList.toggle("quieta",!!inmediato||isNaN(antes));
+  if(!inmediato&&!isNaN(antes)){
+    const aDerecha=izq>antes;   // el borde de adelante llega primero; el de atrás lo sigue
+    capa.style.setProperty("--tl",aDerecha?".55s":".36s");
+    capa.style.setProperty("--tr",aDerecha?".36s":".55s");
+  }
+  capa.style.setProperty("--dl",izq+"px");
+  capa.style.setProperty("--dr",der+"px");
+  if(inmediato){void capa.offsetWidth;capa.classList.remove("quieta");}
 }
 let ultimaPestana="inicio";
 /* Cambio de pestaña SIN View Transition (v5.0.1). Con ella pasaban tres cosas a la vez:
@@ -2109,7 +2181,7 @@ function abrirAjustes(){
       <input type="file" id="ajFile" accept="application/json,.json" style="display:none"></div>
     <div class="aj-bloque">
       <button class="aj-fila salir" id="ajSalir">Cerrar sesión</button></div>
-    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.0.1</p>`);
+    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.1.0</p>`);
   $("#ajTema").onclick=()=>{const c=!document.documentElement.classList.contains("light");ponerTema(c);
     $("#ajTema").firstElementChild.textContent="Tema "+(c?"claro":"oscuro");};
   $("#ajExp").onclick=exportData;
@@ -2170,6 +2242,7 @@ async function entrar(user){
    para ver lo marcado en otro dispositivo. Solo si aquí no hay nada pendiente ni una hoja abierta. */
 let ocultoDesde=0;
 document.addEventListener("visibilitychange",async()=>{
+  document.documentElement.classList.toggle("en-reposo",document.hidden);   // el campo se detiene
   if(document.hidden){ocultoDesde=Date.now();return;}
   if(!USUARIO||document.body.dataset.p!=="app"||Date.now()-ocultoDesde<60000)return;
   if(syncEnCurso||hayPendientes()||document.querySelector(".overlay.open"))return;

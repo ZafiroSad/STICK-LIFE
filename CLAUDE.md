@@ -2,12 +2,12 @@
 
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
-**Versión y fecha:** v5.0.0 — 2026-12-14. **Publicada** (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
+**Versión y fecha:** v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
 **Dónde está cada cosa:**
 - `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build). Bloque «DATOS EN LA NUBE» = conexión, copia local y subida; bloque «Sesión» = login y arranque.
 - `vendor/supabase.js`: cliente oficial supabase-js 2.120.0 (UMD), copiado de npm. Sin CDN.
 - `supabase/schema.sql`: schema `life` con `habitos`, `marcas`, `tanqueos`, RLS y permisos del puente. `supabase/importar-gasolina-notion.sql`: los 34 tanqueos de Notion.
-- `manifest.json` y `service-worker.js` (caché `sticklife-v3`, solo mismo origen).
+- `manifest.json` y `service-worker.js` (caché `sticklife-v5`, solo mismo origen).
 - `tools/gen-icons.ps1`: regenera `LOGO.png` y los PNG de íconos si cambia el logo.
 - Despliegue: GitHub Pages directo desde `main` de `ZafiroSad/STICK-LIFE` (`https://zafirosad.github.io/STICK-LIFE/`), sin workflows. **Push solo con permiso expreso.**
 - Lectura para VIERNES: herramienta `life_resumen` del MCP `puente` (`C:\Users\kevin\.stick\puente\server.py`).
@@ -16,18 +16,26 @@
 - Un solo `index.html` sin build, servido en GitHub Pages desde `main`. Datos en Supabase (proyecto STICK SUITE, schema `life`), con copia local por usuario para abrir sin conexión.
 - Acceso solo con Google, como el resto de la familia. Hábitos desde cero; `sticklife-v1` no se migra ni se borra.
 - Solo hábitos (sin ánimo, prioridades ni módulo de gimnasio) y Gasolina.
-- Dock de 4 vistas (`Hoy · Hábitos · Gasolina · Resumen`) y cabecera mínima §7 (Recargar y Ajustes, sin logo ni título).
-- Visual: oscuro v3 «Negro puro» (`#000`, tarjetas `#1c1c1e`, sin grano ni masas) y claro v2 «Campo y Vidrio»; prefijo `vd-` en el panel.
+- Dock de 4 vistas (`Hoy · Hábitos · Gasolina · Resumen`) en celular y **riel lateral (G17)** desde 768 px, y cabecera mínima §7 (Recargar y Ajustes, sin logo ni título).
+- Visual: oscuro **v4 «Grafito con luz»** desde el 2026-12-14 (fondo `#070708` con campo y masas, tarjetas de vidrio ahumado; decisión del Señor Stick, reemplaza al «Negro puro») y claro «Campo y Vidrio»; prefijo `vd-` en el panel.
 - Rachas y porcentajes siempre derivados del log; metas de cantidad ≤ 20 suman por toque directo sin abrir hoja.
 **Hábitos cargados (2026-12-14, pedido suyo):** Creatina, Proteína, Gimnasio, Dios (cantidad, meta 3 veces) y Skincare, diarios, con los 15 días del 2026-11-30 al 2026-12-14 marcados como cumplidos. Cargados desde la app publicada en su Chrome (estado `S` + `sincronizar()`), verificados en la base: 5 hábitos, 75 marcas. Íconos y colores puestos por Claude; él iba a enviar pantallazos para ajustarlos.
 **v5.0.1 (2026-12-14, sin publicar):** él reportó un bug al pasar entre pestañas. Causa: `go()` usaba View Transition y además `animate-page`, así que la vista entraba dos veces (salto a los ~220 ms), el dock quedaba como foto fija y la píldora no viajaba, y el scroll suave corría dentro de la foto. Ahora `go()` llama directo a `_go()` (solo `animate-page`, píldora en vivo, scroll directo). `conTransicion` y el CSS `::view-transition-*` quedaron sin uso. Caché del service worker a `sticklife-v4`. Probado en `localhost:5173` sin sesión (forzando la pantalla de app): opacidad sube de corrido, píldora viaja, cero transiciones del navegador. Falta push (con su permiso) y que él confirme que era ese el bug.
 **v5.0.1, ajustes (2026-12-14, sin publicar):** pedido suyo. (1) Avatar según UI SYSTEM §7 y §11: foto de Google (`user_metadata.avatar_url` o `picture`, `referrerpolicy="no-referrer"`) con respaldo de iniciales; va en la cabecera (40/36 px, reemplaza el ícono de ajustes) y en Ajustes (48 px). Funciones `datosUsuario`, `avatarHTML`, `pintarAvatar` (se llama en `entrar`). (2) Ajustes en el orden fijo: identidad → Preferencias (fila «Tema … · Cambiar») → Tus datos → Cerrar sesión (rosa, al final). (3) Importación de Notion quitada entera (botones en Gasolina y Ajustes, `gasImportar`, `gasLeerCSV`); el historial ya está en la base. Probado en local a 375 px con un usuario simulado (foto, iniciales, cambio de tema, sin errores de consola); **sin ver con su cuenta real**. Ajustes sigue siendo una hoja, no la `Pantalla` completa que pide §11.
+**v5.1.0 (2026-12-14) — STICK UI SYSTEM v4, riel y pasada v5.** Quinta parada del encargo «apps principales a la v4». Todo en `index.html`, sin tocar datos ni esquema.
+- Tokens oscuros al v4 (`--v-fondo` degradado blanco 7,5 %→3,5 %, `--v-solido`, borde 7 %, `blur(16px) saturate(125%)`, filo y sombra); campo y masas encendidos en oscuro; el bloque «OSCURO v3» pasó a «OSCURO v4» (hojas con `--v-solido`).
+- **Riel lateral** `nav.riel#riel` (se arma en `montarDock`): las 4 vistas, separador y Ajustes; una píldora que viaja (`--py`). Desde 768 px el dock se oculta y `#app` deja 92 px.
+- **Dock por recorte (G15):** `.dock-capa` es una copia clara del dock recortada con `clip-path`; `renderDock` escribe `--dl`/`--dr` (variables registradas con `@property`) y el borde de adelante llega en 0,36 s y el de atrás en 0,55 s, sin rebote. Ya no existe `.dock-pildora`.
+- Cambio de vista corto y sin desenfoque (`page` 0,22 s, 8 px). Bajo 900 px el vidrio se pinta opaco (sin `backdrop-filter`). `visibilitychange` pone `html.en-reposo` y las masas se detienen. `theme-color` y manifest a `#070708`; caché `sticklife-v5`.
+- **Verificado en vivo** en `localhost:8767` sin sesión (estado ficticio en memoria, `fetch` externo anulado, nada tocó Supabase; service worker y caché de prueba borrados), sin errores de consola: oscuro 1280 px (vidrio con desenfoque, 4 masas, riel 53×242 en x=16, contenido con 92 px, dock oculto); riel a las 4 vistas (`--py` 6 → 50 → 94 → 138) y Ajustes abre con fondo opaco; celular 375 px (sin riel, dock de 217 px centrado, tarjetas opacas; Hoy → Resumen: recorte `6/162` → `143/12` a los 162 ms → `162/6`, scroll 300 → 0); claro en 375 y 1280 px.
+- **No verificado:** sesión real de Google, guardar o marcar con la cuenta real, y el iPhone.
 **Pendientes:**
 - Probar desde el celular del Señor Stick (entrar con Google y ver los mismos datos). Si la PWA instalada muestra la versión vieja, cerrarla y abrirla de nuevo: el service worker `sticklife-v3` reemplaza la caché anterior.
 - Sesión de VIERNES: sumar `life_resumen` a `HERRAMIENTAS_PERMITIDAS` y hacer la vista (el servidor `puente` debe reiniciarse para ver la herramienta).
 - Revisar en la app los tanqueos de Notion marcados «revisar» (2026-01-01, 2026-03-16, 2026-05-16 y vecinos).
 - Reinstalar la app en la pantalla de inicio del celular desde la URL `/STICK-LIFE/`.
-- El oscuro de la app sigue en v3 «Negro puro»; el UI SYSTEM pasó a v4 «Grafito con luz» el 2026-12-14 (no se tocó en v5.0: fuera de alcance).
+- Ajustes sigue siendo una hoja; el UI SYSTEM §11 pide Pantalla completa (no se cambió en v5.1: es rehacer el componente).
+- Probar la v5.1 en el iPhone real: el dock por recorte usa `@property` (Safari 16.4 o posterior); en uno más viejo la píldora salta sin animarse, pero funciona.
 - Recordatorios de hábitos: no implementados (PWA sin servidor).
 > El historial completo sigue debajo: buscar con Grep, no leerlo entero.
 
