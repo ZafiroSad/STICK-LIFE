@@ -2,7 +2,7 @@
 
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
-**Versión y fecha:** v5.0.0 — 2026-12-14. Probada en vivo en local contra Supabase y con commit local; **sin publicar: falta el permiso de push del Señor Stick**. Lo publicado sigue siendo v4.0.0 (`8197a6d`).
+**Versión y fecha:** v5.0.0 — 2026-12-14. **Publicada** (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
 **Dónde está cada cosa:**
 - `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build). Bloque «DATOS EN LA NUBE» = conexión, copia local y subida; bloque «Sesión» = login y arranque.
 - `vendor/supabase.js`: cliente oficial supabase-js 2.120.0 (UMD), copiado de npm. Sin CDN.
@@ -20,7 +20,7 @@
 - Visual: oscuro v3 «Negro puro» (`#000`, tarjetas `#1c1c1e`, sin grano ni masas) y claro v2 «Campo y Vidrio»; prefijo `vd-` en el panel.
 - Rachas y porcentajes siempre derivados del log; metas de cantidad ≤ 20 suman por toque directo sin abrir hoja.
 **Pendientes:**
-- **Publicar v5.0:** push a `main` solo con permiso expreso; después, probar en `https://zafirosad.github.io/STICK-LIFE/` el login y la lectura desde el celular y el computador (la dirección ya está en las Redirect URLs).
+- Probar desde el celular del Señor Stick (entrar con Google y ver los mismos datos). Si la PWA instalada muestra la versión vieja, cerrarla y abrirla de nuevo: el service worker `sticklife-v3` reemplaza la caché anterior.
 - Sesión de VIERNES: sumar `life_resumen` a `HERRAMIENTAS_PERMITIDAS` y hacer la vista (el servidor `puente` debe reiniciarse para ver la herramienta).
 - Revisar en la app los tanqueos de Notion marcados «revisar» (2026-01-01, 2026-03-16, 2026-05-16 y vecinos).
 - Reinstalar la app en la pantalla de inicio del celular desde la URL `/STICK-LIFE/`.
@@ -112,8 +112,11 @@ regla aquí, hay que cambiarla en `server.py`.** No hay litros: el consumo es pe
 - Limpieza: hábito de prueba eliminado (su marca cayó con él). La cuenta queda con 0 hábitos y 34 tanqueos.
 - Cerrar sesión: vuelve al login, borra la copia local y vacía la memoria.
 - `life_resumen` del puente con datos reales: mismos $408/km y último tanqueo del 2026-12-03.
-- **Sin verificar aún:** la app publicada en GitHub Pages (no hay push) y el uso desde el celular;
-  el modo sin conexión solo se revisó por código, no se probó cortando la red.
+- **Publicada (2026-12-14):** en `https://zafirosad.github.io/STICK-LIFE/` desde su Chrome: pantalla de
+  login, entrar con Google, dirección limpia al volver, 34 tanqueos ($4.060.000), 0 hábitos, sin
+  pendientes, caché `sticklife-v3`. Se vio en modo claro y ancho de escritorio.
+- **Sin verificar aún:** el uso desde el celular; el modo sin conexión solo se revisó por código,
+  no se probó cortando la red.
 
 ## v4.0.0 — fuera el gimnasio; conteo sin entrar; Gasolina; cabecera §7 (2026-12-12)
 
