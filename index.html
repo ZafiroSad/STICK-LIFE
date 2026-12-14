@@ -17,6 +17,12 @@
 <meta property="og:description" content="Hábitos diarios y registro de gasolina.">
 <meta property="og:image" content="./icon-512.png">
 <meta name="twitter:card" content="summary">
+<!-- Seguridad: la página solo carga código propio y solo habla con el proyecto de Supabase.
+     (GitHub Pages no deja configurar cabeceras; esta etiqueta hace el mismo trabajo.) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://kteqbqdbgopdqjpmoqte.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Cliente oficial de Supabase (supabase-js 2.120.0), copiado en la carpeta: sin CDN de terceros -->
+<script src="./vendor/supabase.js"></script>
 <!-- Anti-destello: aplica el tema ANTES del primer pintado (STICK_UI_SYSTEM.md 10) -->
 <script>try{if(localStorage.getItem('stick:tema')==='claro')document.documentElement.classList.add('light')}catch(e){}</script>
 <style>
@@ -474,6 +480,38 @@ html.light .stat{background:rgba(255,255,255,.72)}
   align-items:center;justify-content:center;gap:16px;
 }
 
+/* ── Pantallas (v5.0): carga, inicio de sesión y app; se ve una sola según body[data-p] ── */
+#carga,#login{display:none}
+body[data-p="carga"] #carga{display:flex}
+body[data-p="login"] #login{display:flex}
+body:not([data-p="app"]) #app,body:not([data-p="app"]) #dock{display:none}
+.sr-solo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#carga{color:var(--tinta)}
+/* Inicio de sesión — STICK_UI_SYSTEM.md §6: ícono → título → tarjeta, un solo botón de tinta */
+#login{position:relative;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.lg-tema{position:absolute;top:calc(env(safe-area-inset-top) + 20px);right:20px}
+.lg-caja{width:100%;max-width:384px;display:flex;flex-direction:column;align-items:center;
+  animation:lg-entra .5s var(--ease) both}
+@keyframes lg-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lg-caja{animation:none}}
+.lg-icono{width:64px;height:64px;border-radius:20px;overflow:hidden;border:1px solid var(--linea)}
+.lg-icono img{display:block;width:100%;height:100%;object-fit:cover}
+.lg-titulo{margin:20px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--tinta)}
+.lg-tarjeta{margin-top:36px;width:100%;padding:32px 28px;text-align:center}
+.lg-lema{margin:0 0 24px;font-size:14px;line-height:1.5;color:var(--zinc-400)}
+.lg-error{margin-bottom:24px;border-radius:18px;border:1px solid rgba(251,113,133,.30);background:rgba(251,113,133,.10);
+  padding:12px 16px;font-size:12px;line-height:1.45;color:var(--rose);text-align:left}
+.lg-error[hidden]{display:none}
+.lg-error span:first-child{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;margin-bottom:3px;opacity:.85}
+.lg-google{width:100%;padding:15px 22px;font-size:13px}
+.lg-pie{margin:20px 0 0;font-size:10px;letter-spacing:.04em;color:var(--zinc-600)}
+/* Cuenta en Ajustes (§11: la identidad va primero, cerrar sesión al final) */
+.aj-cuenta{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px 14px;border-radius:18px;background:var(--v-fondo-2)}
+.aj-avatar{width:44px;height:44px;flex:none;border-radius:999px;background:var(--tinta);color:var(--contratinta);
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.aj-correo{font-size:12px;color:var(--zinc-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ════════════════════════════════════════════════════════════════════
    APÉNDICE — PANEL DE VIDA (STICK LIFE v3.0.0)
    Todo lo propio del panel lleva el prefijo `vd-`.
@@ -729,7 +767,7 @@ html:not(.light) .gs-row{border-color:transparent}
 
 </style>
 </head>
-<body>
+<body data-p="carga">
 
 <!-- El campo: cuatro masas de luz que derivan + grano. Sustituye al fondo plano. §4.0 -->
 <div class="campo" aria-hidden="true">
@@ -741,6 +779,31 @@ html:not(.light) .gs-row{border-color:transparent}
 </div>
 
 <div class="lienzo">
+
+<!-- ══════════════ CARGA (§16.1: un anillo sobre el campo, nada más) ══════════════ -->
+<div id="carga" class="pantalla-carga" role="status" aria-live="polite" aria-busy="true">
+  <span class="cargando-anillo"></span><span class="sr-solo">Cargando</span>
+</div>
+
+<!-- ══════════════ INICIO DE SESIÓN (§6: ícono → título → tarjeta; solo Google) ══════════════ -->
+<div id="login">
+  <button class="btn-tema lg-tema" id="btnTemaLogin" aria-label="Cambiar tema">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <div class="lg-caja">
+    <div class="lg-icono"><img src="./icon-192.png" alt="STICK LIFE" width="64" height="64"></div>
+    <h1 class="lg-titulo">STICK LIFE</h1>
+    <div class="card lg-tarjeta">
+      <p class="lg-lema">Sus hábitos y su carro, siempre a la mano.</p>
+      <div class="lg-error" id="loginError" hidden><span>Error</span><span id="loginErrorMsg"></span></div>
+      <button class="btn-primary lg-google" id="btnGoogle">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>
+        <span id="btnGoogleTxt">Entrar con Google</span>
+      </button>
+      <p class="lg-pie">Acceso exclusivo — solo cuentas autorizadas</p>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════════ APP ══════════════ -->
 <div id="app">
@@ -778,7 +841,7 @@ html:not(.light) .gs-row{border-color:transparent}
 
 <script>
 /* ============================================================
-   STICK LIFE — lógica (v4.0: hábitos y gasolina; el gimnasio salió de la app)
+   STICK LIFE — lógica (v5.0: hábitos y gasolina, guardados en la cuenta del usuario)
    ============================================================ */
 const $=s=>document.querySelector(s);
 const DAYS=[["lun","Lun"],["mar","Mar"],["mie","Mié"],["jue","Jue"],["vie","Vie"],["sab","Sáb"],["dom","Dom"]];
@@ -786,23 +849,128 @@ const DAYNAME={lun:"Lunes",mar:"Martes",mie:"Miércoles",jue:"Jueves",vie:"Viern
 const uid=()=>Math.random().toString(36).slice(2,9);
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const jsDayToId=()=>{const m={0:"dom",1:"lun",2:"mar",3:"mie",4:"jue",5:"vie",6:"sab"};return m[new Date().getDay()];};
-const KEY="sticklife-v1";
-/* v4.0: el estado guarda hábitos (life) y gasolina (gas). Lo del gimnasio que traiga un estado
-   viejo (routines, days, history, weightLog…) se conserva tal cual en el almacenamiento, sin
-   interfaz: no se borra lo que el Señor Stick registró. */
+/* ============================================================
+   DATOS EN LA NUBE (v5.0) — Supabase, proyecto STICK SUITE, schema `life`
+   ============================================================
+   Hasta v4 todo vivía en el `localStorage` de cada dispositivo (clave `sticklife-v1`, que NO se
+   borra ni se migra: los hábitos empiezan de cero por decisión del Señor Stick). Desde v5 los
+   datos viven en su cuenta: tablas `life.habitos`, `life.marcas` y `life.tanqueos`, cada fila
+   amarrada a su usuario por RLS (la base solo devuelve y acepta filas del que inició sesión).
+
+   Cómo se guarda: la app sigue trabajando sobre `S` en memoria, igual que antes. `save()` deja
+   una copia en este dispositivo (para abrir sin conexión) y programa una subida. La subida
+   compara `S` contra `BASE` (la última foto que se sabe que está en la nube) y manda SOLO lo que
+   cambió. Si no hay conexión, el cambio queda pendiente en el dispositivo y sube después.
+
+   La clave de abajo es la PÚBLICA (anon) de Supabase: está hecha para ir en el navegador y por sí
+   sola no da acceso a nada; lo que protege los datos son las políticas RLS. */
+const SB_URL="https://kteqbqdbgopdqjpmoqte.supabase.co";
+const SB_KEY="sb_publishable_EGNJSPdOJUanVMT808dH2w_x7CHpham";
+const nube=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{
+  db:{schema:"life"},
+  auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}
+}):null;
+const esUUID=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s));
+/* Los ids de hábitos y tanqueos son UUID porque son la llave de la fila en la base. */
+const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 function estadoInicial(){return {life:{habits:[],log:{},moods:{},prio:{}},gas:[]};}
-let S=load();
-function load(){
-  try{const raw=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("stickfit-v2"));
-    if(raw&&typeof raw==="object"){
-      const base=estadoInicial();
-      Object.keys(base).forEach(k=>{if(raw[k]===undefined)raw[k]=base[k];});
-      return raw;
-    }
-  }catch(e){}
-  return estadoInicial();
+const clonar=o=>JSON.parse(JSON.stringify(o));
+let S=estadoInicial();      // lo que se ve y se edita
+let BASE=estadoInicial();   // la última foto confirmada en la nube
+let USUARIO=null;           // el usuario con sesión iniciada (null = sin sesión)
+const cacheKey=()=>"sticklife-nube-v1:"+USUARIO.id;
+function guardarCache(){
+  if(!USUARIO)return;
+  try{localStorage.setItem(cacheKey(),JSON.stringify({S:{life:{habits:S.life.habits,log:S.life.log},gas:S.gas},BASE}));}catch(e){}
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function cargarCache(){
+  try{const c=JSON.parse(localStorage.getItem(cacheKey()));
+    if(c&&c.S&&c.S.life){S=Object.assign(estadoInicial(),c.S);BASE=c.BASE||estadoInicial();vida();return true;}
+  }catch(e){}
+  return false;
+}
+/* Estado → filas de las tres tablas, indexadas por su llave. Es la forma en que se compara. */
+function filasDe(E){
+  const hab={},mar={},tan={};
+  ((E.life||{}).habits||[]).forEach((h,i)=>{
+    if(!esUUID(h.id))return;
+    hab[h.id]={id:h.id,nombre:String(h.name||"").slice(0,80),icono:h.icon||"check",color:h.color||"emerald",
+      tipo:h.kind==="count"?"count":"check",meta:h.kind==="count"?Math.max(1,+h.target||1):1,unidad:String(h.unit||"").slice(0,20),
+      frecuencia:h.freq||{type:"daily"},orden:i,creado:h.created||todayKey(),archivado:!!h.archived};
+  });
+  const log=(E.life||{}).log||{};
+  for(const iso in log)for(const id in log[iso])
+    if(hab[id]&&+log[iso][id]>0)mar[id+"|"+iso]={habito_id:id,fecha:iso,valor:+log[iso][id]};
+  (E.gas||[]).forEach(r=>{
+    if(esUUID(r.id))tan[r.id]={id:r.id,fecha:r.fecha,valor:+r.valor||0,trip:+r.trip||0,km:+r.km||0};
+  });
+  return {hab,mar,tan};
+}
+function diferencias(){
+  const a=filasDe(BASE),b=filasDe(S),d={};
+  for(const t of ["hab","mar","tan"]){
+    d[t]={subir:Object.keys(b[t]).filter(k=>!a[t][k]||JSON.stringify(a[t][k])!==JSON.stringify(b[t][k])).map(k=>b[t][k]),
+          borrar:Object.keys(a[t]).filter(k=>!b[t][k]).map(k=>a[t][k])};
+  }
+  d.n=d.hab.subir.length+d.hab.borrar.length+d.mar.subir.length+d.mar.borrar.length+d.tan.subir.length+d.tan.borrar.length;
+  return d;
+}
+function hayPendientes(){return diferencias().n>0;}
+let syncT=null,syncEnCurso=false,syncOtraVez=false,syncFallo=false;
+function save(){guardarCache();clearTimeout(syncT);syncT=setTimeout(sincronizar,600);}
+/* Sube lo que cambió. Orden: primero los hábitos (las marcas dependen de ellos), al final los
+   borrados de hábitos (la base borra sola las marcas de un hábito eliminado). */
+async function sincronizar(){
+  if(!USUARIO||!nube)return false;
+  if(syncEnCurso){syncOtraVez=true;return false;}
+  syncEnCurso=true;clearTimeout(syncT);
+  const foto=clonar({life:{habits:S.life.habits,log:S.life.log},gas:S.gas});
+  let ok=true;
+  try{
+    const d=diferencias();
+    const exigir=r=>{if(r.error)throw r.error;};
+    if(d.hab.subir.length)exigir(await nube.from("habitos").upsert(d.hab.subir));
+    if(d.mar.subir.length)exigir(await nube.from("marcas").upsert(d.mar.subir,{onConflict:"habito_id,fecha"}));
+    const vivos=new Set(Object.keys(filasDe(foto).hab));   // las marcas de un hábito borrado caen solas con él
+    for(const m of d.mar.borrar)if(vivos.has(m.habito_id))
+      exigir(await nube.from("marcas").delete().eq("habito_id",m.habito_id).eq("fecha",m.fecha));
+    if(d.tan.borrar.length)exigir(await nube.from("tanqueos").delete().in("id",d.tan.borrar.map(x=>x.id)));
+    if(d.tan.subir.length)exigir(await nube.from("tanqueos").upsert(d.tan.subir));
+    if(d.hab.borrar.length)exigir(await nube.from("habitos").delete().in("id",d.hab.borrar.map(x=>x.id)));
+    BASE=Object.assign(estadoInicial(),foto);guardarCache();
+    syncFallo=false;
+  }catch(e){
+    ok=false;console.warn("No se pudo subir:",e&&e.message||e);
+    if(!syncFallo){syncFallo=true;toast("Sin conexión: quedó guardado aquí y sube después");}
+    clearTimeout(syncT);syncT=setTimeout(sincronizar,30000);
+  }
+  syncEnCurso=false;
+  if(syncOtraVez){syncOtraVez=false;return sincronizar();}
+  return ok;
+}
+/* Trae todo lo de la cuenta. La API entrega máximo 1.000 filas por pedido: se pide por páginas. */
+async function traerTabla(tabla,cols,orden){
+  let todo=[];
+  for(let i=0;;i+=1000){
+    const r=await nube.from(tabla).select(cols).order(orden).range(i,i+999);
+    if(r.error)throw r.error;
+    todo=todo.concat(r.data);
+    if(r.data.length<1000)return todo;
+  }
+}
+async function bajar(){
+  const [h,m,t]=await Promise.all([
+    traerTabla("habitos","id,nombre,icono,color,tipo,meta,unidad,frecuencia,orden,creado,archivado","orden"),
+    traerTabla("marcas","habito_id,fecha,valor","fecha"),
+    traerTabla("tanqueos","id,fecha,valor,trip,km","fecha")]);
+  const E=estadoInicial();
+  E.life.habits=h.map(x=>{const o={id:x.id,name:x.nombre,icon:x.icono,color:x.color,kind:x.tipo,freq:x.frecuencia||{type:"daily"},created:x.creado,archived:!!x.archivado};
+    if(x.tipo==="count"){o.target=+x.meta;o.unit=x.unidad||"";}return o;});
+  m.forEach(x=>{(E.life.log[x.fecha]=E.life.log[x.fecha]||{})[x.habito_id]=+x.valor;});
+  E.gas=t.map(x=>({id:x.id,fecha:x.fecha,valor:+x.valor,trip:+x.trip,km:+x.km}));
+  return E;
+}
+window.addEventListener("online",()=>{if(USUARIO&&hayPendientes())sincronizar();});
 let curView="inicio";
 
 /* ---------- Iconos ---------- */
@@ -842,7 +1010,7 @@ function sparkline(vals,color){
 
 function exportData(){
   try{
-    const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    const blob=new Blob([JSON.stringify({life:{habits:S.life.habits,log:S.life.log},gas:S.gas},null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);
     const a=document.createElement("a");
     a.href=url;a.download="stick-life-respaldo-"+todayKey()+".json";
@@ -856,10 +1024,27 @@ function importData(file){
   r.onload=()=>{
     let obj;try{obj=JSON.parse(r.result);}catch(e){return toast("Archivo inválido");}
     if(!obj||typeof obj!=="object"||!(obj.life||obj.gas))return toast("Respaldo no válido");
-    confirmSheet({title:"Restaurar respaldo",message:"Esto reemplazará tus datos actuales con los del respaldo.",cta:"Restaurar",danger:true,onConfirm:()=>{
-      localStorage.setItem(KEY,JSON.stringify(obj));
+    confirmSheet({title:"Restaurar respaldo",message:"Esto reemplazará los hábitos y la gasolina de tu cuenta, en todos tus dispositivos, con los del respaldo.",cta:"Restaurar",danger:true,onConfirm:()=>{
+      /* Un respaldo de la versión vieja trae ids cortos: se les da un UUID (y se arrastra el
+         cambio a las marcas) porque la base solo acepta UUID como llave. */
+      const E=estadoInicial(),mapa={};
+      ((obj.life||{}).habits||[]).forEach(h=>{
+        if(!h||h.sistema==="gym"||!h.name)return;
+        const id=esUUID(h.id)?h.id:nuevoId();mapa[h.id]=id;
+        E.life.habits.push(Object.assign({},h,{id}));
+      });
+      const log=(obj.life||{}).log||{};
+      for(const iso in log){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))continue;
+        for(const id in log[iso])if(mapa[id]&&+log[iso][id]>0)(E.life.log[iso]=E.life.log[iso]||{})[mapa[id]]=+log[iso][id];
+      }
+      (Array.isArray(obj.gas)?obj.gas:[]).forEach(r=>{
+        if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.fecha)&&+r.valor>0)
+          E.gas.push({id:esUUID(r.id)?r.id:nuevoId(),fecha:r.fecha,valor:+r.valor,trip:+r.trip||0,km:+r.km||0});
+      });
+      S=E;save();closeSheet();
       toast("Datos restaurados");
-      setTimeout(()=>location.reload(),450);
+      _go(curView);
     }});
   };
   r.readAsText(file);
@@ -1136,7 +1321,7 @@ function vdVacio(){
 function vdAgregarIdea(i){
   const x=VD_IDEAS[i];if(!x)return;
   if(vdHabitos().some(h=>h.name===x.name))return toast("Ese hábito ya está en tu lista");
-  vida().habits.push(Object.assign(structuredClone(x),{id:uid(),created:todayKey(),archived:false}));
+  vida().habits.push(Object.assign(structuredClone(x),{id:nuevoId(),created:todayKey(),archived:false}));
   save();toast("Hábito agregado");vdRefrescar();
 }
 function vdSaludo(){const h=new Date().getHours();return h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches";}
@@ -1301,7 +1486,7 @@ function vdHojaHabito(id){
         freq:f.type==="days"?{type:"days",days:f.days.slice().sort((a,b)=>a-b)}:f.type==="weekly"?{type:"weekly",times:f.times}:{type:"daily"}};
       if(limpio.kind==="count"){limpio.target=dr.target;limpio.unit=(dr.unit||"").trim();}
       if(orig){["target","unit"].forEach(k=>delete orig[k]);Object.assign(orig,limpio);}
-      else L.habits.push(Object.assign(limpio,{id:uid(),created:todayKey(),archived:false}));
+      else L.habits.push(Object.assign(limpio,{id:nuevoId(),created:todayKey(),archived:false}));
       save();closeSheet();toast(orig?"Hábito actualizado":"Hábito creado");vdRefrescar();return;
     }
     if(t.id==="vhSubir"){
@@ -1852,7 +2037,7 @@ function gasNuevo(){
     const p=pasos[i];
     if(p.k==="ok"){
       dr.fecha=($("#gsFecha").value||todayKey());
-      gasLista().push({id:uid(),fecha:dr.fecha,valor:dr.valor,trip:dr.trip,km:dr.km});
+      gasLista().push({id:nuevoId(),fecha:dr.fecha,valor:dr.valor,trip:dr.trip,km:dr.km});
       save();closeSheet();toast("Registro guardado · pon el trip en cero");renderGasolina();return;
     }
     guardarCampo();
@@ -1945,7 +2130,7 @@ function gasImportar(){
         ${r.malas.length?`<div><span>Filas sin fecha o monto</span><b>${r.malas.length}</b></div>`:""}</div>
       ${nuevos.length?`<button class="btn-primary" id="giOk" style="width:100%;margin-top:14px">Importar ${nuevos.length} ${nuevos.length===1?"registro":"registros"}</button>`:""}`;
     const ok=$("#giOk");
-    if(ok)ok.onclick=()=>{nuevos.forEach(x=>ya.push(Object.assign({id:uid()},x)));save();closeSheet();
+    if(ok)ok.onclick=()=>{nuevos.forEach(x=>ya.push(Object.assign({id:nuevoId()},x)));save();closeSheet();
       toast(`${nuevos.length} registros importados`);if(curView==="gasolina")renderGasolina();else go("gasolina");};
   };
   $("#giArch").onclick=()=>$("#giFile").click();
@@ -1956,29 +2141,105 @@ function gasImportar(){
 /* ---------- Ajustes (cabecera §7: lo que no es recargar vive aquí) ---------- */
 function abrirAjustes(){
   const claro=document.documentElement.classList.contains("light");
+  const meta=(USUARIO&&USUARIO.user_metadata)||{},nombre=meta.full_name||meta.name||"Mi cuenta",correo=(USUARIO&&USUARIO.email)||"";
+  const pend=hayPendientes();
   openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">Ajustes</div><button class="close-x" data-close>×</button></div>
+    <div class="aj-cuenta"><div class="aj-avatar">${escH((nombre[0]||"S").toUpperCase())}</div>
+      <div style="min-width:0"><div class="h3" style="font-size:14px">${escH(nombre)}</div><div class="aj-correo">${escH(correo)}</div></div></div>
     <span class="vd-lbl">Tema</span>
     <div class="vd-seg mini"><button data-tema="0" class="${claro?"":"on"}">Oscuro</button><button data-tema="1" class="${claro?"on":""}">Claro</button></div>
-    <span class="vd-lbl">Respaldo</span>
-    <p class="sub" style="font-size:12px;margin:0 0 10px">Tus hábitos y la gasolina se guardan en este dispositivo. Exporta un respaldo para no perderlos y para pasarlos a otro equipo.</p>
-    <div style="display:flex;gap:8px"><button class="btn-secondary" style="flex:1" id="ajExp">Exportar</button>
-      <button class="btn-secondary" style="flex:1" id="ajImp">Importar</button></div>
+    <span class="vd-lbl">Tus datos</span>
+    <p class="sub" style="font-size:12px;margin:0 0 10px">Tus hábitos y la gasolina se guardan en tu cuenta: se ven igual en cualquier dispositivo donde inicies sesión. ${pend?`<b style="color:var(--amber)">Hay cambios de este dispositivo que aún no suben.</b>`:"Todo está sincronizado."}</p>
+    <div style="display:flex;gap:8px"><button class="btn-secondary" style="flex:1" id="ajExp">Exportar respaldo</button>
+      <button class="btn-secondary" style="flex:1" id="ajImp">Restaurar</button></div>
     <input type="file" id="ajFile" accept="application/json,.json" style="display:none">
     <span class="vd-lbl">Gasolina</span>
     <button class="btn-secondary" style="width:100%" id="ajGas">Importar registros de Notion</button>
-    <p class="label-mono" style="text-align:center;margin-top:22px;color:var(--zinc-600)">STICK LIFE · v4.0</p>`);
+    <div style="border-top:1px solid var(--linea);margin-top:22px;padding-top:16px">
+      <button class="btn-danger" style="width:100%" id="ajSalir">Cerrar sesión</button></div>
+    <p class="label-mono" style="text-align:center;margin-top:18px;color:var(--zinc-600)">STICK LIFE · v5.0</p>`);
   $("#sheet").onclick=e=>{const b=e.target.closest("[data-tema]");if(!b)return;
     ponerTema(b.dataset.tema==="1");$("#sheet").querySelectorAll("[data-tema]").forEach(x=>x.classList.toggle("on",x===b));};
   $("#ajExp").onclick=exportData;
   $("#ajImp").onclick=()=>$("#ajFile").click();
   $("#ajFile").onchange=e=>{const f=e.target.files[0];if(f)importData(f);};
   $("#ajGas").onclick=gasImportar;
+  $("#ajSalir").onclick=()=>confirmSheet({title:"Cerrar sesión",
+    message:hayPendientes()?"Hay cambios de este dispositivo que aún no suben a tu cuenta. Si cierras sesión ahora se pierden.":"Tus datos quedan guardados en tu cuenta. Para volver a verlos inicia sesión de nuevo.",
+    cta:"Cerrar sesión",danger:true,onConfirm:cerrarSesion});
 }
 
 /* ---------- Arranque ----------
    v4.0: sin portada. Se entra directo a Hoy: un toque menos cada vez que se abre la app. */
 montarDock();
-_go("inicio");renderDock(true);
+
+/* ---------- Sesión (v5.0) ----------
+   Tres pantallas, una a la vez, según `data-p` del <body>: "carga" (anillo), "login" y "app".
+   Mismo acceso que el resto de la familia: solo Google, sin registro por correo y contraseña.
+   Nada pide datos a la base hasta que hay sesión. */
+function pantalla(p){document.body.dataset.p=p;}
+function loginError(msg){const e=$("#loginError");e.hidden=!msg;$("#loginErrorMsg").textContent=msg||"";}
+function mostrarApp(){pantalla("app");_go(curView);renderDock(true);}
+async function entrarConGoogle(){
+  const b=$("#btnGoogle");loginError("");
+  if(!nube)return loginError("No cargó el componente de conexión. Recarga la página.");
+  b.disabled=true;$("#btnGoogleTxt").textContent="Redirigiendo...";
+  /* A dónde vuelve Google: siempre a esta misma página (origen + ruta), nunca a algo que venga
+     en la dirección. Supabase además solo acepta direcciones de su lista de permitidas. */
+  const {error}=await nube.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname.replace(/index\.html$/,"")}});
+  if(error){b.disabled=false;$("#btnGoogleTxt").textContent="Entrar con Google";loginError(error.message||"Error al conectar con Google");}
+}
+async function cerrarSesion(){
+  closeSheet();clearTimeout(syncT);
+  try{localStorage.removeItem(cacheKey());}catch(e){}
+  USUARIO=null;S=estadoInicial();BASE=estadoInicial();
+  try{await nube.auth.signOut({scope:"local"});}catch(e){}
+  $("#btnGoogle").disabled=false;$("#btnGoogleTxt").textContent="Entrar con Google";
+  pantalla("login");
+}
+/* Con sesión: primero sube lo que este dispositivo tenga pendiente, luego trae lo de la cuenta.
+   Sin conexión se abre con la copia local y la subida queda para después. */
+async function entrar(user){
+  USUARIO=user;
+  const hayCache=cargarCache();
+  if(!hayCache){S=estadoInicial();BASE=estadoInicial();}
+  if(!navigator.onLine&&hayCache)return mostrarApp();
+  try{
+    if(hayPendientes()&&!(await sincronizar()))throw new Error("pendientes sin subir");
+    const E=await bajar();
+    S=E;BASE=clonar(E);vida();guardarCache();
+    mostrarApp();
+  }catch(e){
+    console.warn("No se pudo leer la cuenta:",e&&e.message||e);
+    if(hayCache){mostrarApp();toast("Sin conexión: se muestra la copia de este dispositivo");}
+    else{USUARIO=null;pantalla("login");loginError("No se pudo leer tu cuenta. Revisa la conexión y vuelve a intentar.");}
+  }
+}
+/* Al volver a la app tras un rato (otra pestaña, celular bloqueado) se refresca desde la cuenta,
+   para ver lo marcado en otro dispositivo. Solo si aquí no hay nada pendiente ni una hoja abierta. */
+let ocultoDesde=0;
+document.addEventListener("visibilitychange",async()=>{
+  if(document.hidden){ocultoDesde=Date.now();return;}
+  if(!USUARIO||document.body.dataset.p!=="app"||Date.now()-ocultoDesde<60000)return;
+  if(syncEnCurso||hayPendientes()||document.querySelector(".overlay.open"))return;
+  try{
+    const E=await bajar();
+    if(!USUARIO||syncEnCurso||hayPendientes()||document.querySelector(".overlay.open"))return;
+    if(JSON.stringify(filasDe(E))===JSON.stringify(filasDe(S)))return;
+    S=E;BASE=clonar(E);vida();guardarCache();_go(curView);
+  }catch(e){}
+});
+(async function arrancar(){
+  $("#btnGoogle").onclick=entrarConGoogle;
+  if(!nube){pantalla("login");return loginError("No cargó el componente de conexión. Recarga la página.");}
+  /* Si Google devolvió un error en la dirección (acceso cancelado, cuenta no permitida), se muestra. */
+  const q=new URLSearchParams(location.search),errUrl=q.get("error_description")||q.get("error");
+  const {data,error}=await nube.auth.getSession();
+  if(errUrl){history.replaceState(null,"",location.pathname);}
+  if(error||!data.session){pantalla("login");if(errUrl)loginError(errUrl);return;}
+  nube.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&USUARIO){USUARIO=null;S=estadoInicial();BASE=estadoInicial();pantalla("login");}});
+  await entrar(data.session.user);
+})();
 
 /* ---------- Anti-zoom (familia Stick) ----------
    Safari en iOS IGNORA `user-scalable=no` y `maximum-scale` desde iOS 10, así
@@ -2026,6 +2287,7 @@ function ponerTema(claro){
   try{localStorage.setItem("stick:tema",claro?"claro":"oscuro");}catch(e){}
   renderDock(true);
 }
+$("#btnTemaLogin").onclick=()=>ponerTema(!document.documentElement.classList.contains("light"));
 $("#btnRecargar").onclick=()=>location.reload();
 $("#btnAjustes").onclick=()=>abrirAjustes();
 

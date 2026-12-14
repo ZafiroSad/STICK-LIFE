@@ -1,7 +1,7 @@
 /* STICK LIFE — service worker (offline app shell) */
-const CACHE = 'sticklife-v2';
+const CACHE = 'sticklife-v3';
 const ASSETS = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './manifest.json', './vendor/supabase.js',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'
 ];
 
@@ -21,6 +21,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // Solo se cachea la app (mismo origen). Lo que va a Supabase (datos y sesión) pasa siempre
+  // directo a la red: cachearlo devolvería datos viejos o de otra sesión.
+  if (new URL(req.url).origin !== self.location.origin) return;
   // Navegación (HTML): network-first para recibir actualizaciones, con respaldo offline.
   if (req.mode === 'navigate' || req.destination === 'document') {
     e.respondWith(

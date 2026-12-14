@@ -1,26 +1,119 @@
 # STICK LIFE (antes STICK FIT) — Bitácora del proyecto
 
-## Estado actual (resumen al 2026-12-13)
-**Qué es:** Panel de vida personal PWA (antes STICK FIT), centrado en hábitos diarios con conteo por toques y mapa anual, más registro y métricas de gasolina con importación CSV de Notion.
-**Versión y fecha:** v4.0.0 — 2026-12-12 (commit `8197a6d`: `feat: v4.0 — fuera el gimnasio, conteo sin entrar, Gasolina con importación de Notion y cabecera §7`).
+## Estado actual (resumen al 2026-12-14)
+**Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
+**Versión y fecha:** v5.0.0 — 2026-12-14. Probada en vivo en local contra Supabase y con commit local; **sin publicar: falta el permiso de push del Señor Stick**. Lo publicado sigue siendo v4.0.0 (`8197a6d`).
 **Dónde está cada cosa:**
-- `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build ni dependencias).
-- `manifest.json` y `service-worker.js` (caché `sticklife-v2`): configuración PWA offline; datos en `localStorage` (`sticklife-v1`).
+- `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build). Bloque «DATOS EN LA NUBE» = conexión, copia local y subida; bloque «Sesión» = login y arranque.
+- `vendor/supabase.js`: cliente oficial supabase-js 2.120.0 (UMD), copiado de npm. Sin CDN.
+- `supabase/schema.sql`: schema `life` con `habitos`, `marcas`, `tanqueos`, RLS y permisos del puente. `supabase/importar-gasolina-notion.sql`: los 34 tanqueos de Notion.
+- `manifest.json` y `service-worker.js` (caché `sticklife-v3`, solo mismo origen).
 - `tools/gen-icons.ps1`: regenera `LOGO.png` y los PNG de íconos si cambia el logo.
-- Despliegue: GitHub Pages directo desde `main` de `ZafiroSad/STICK-LIFE` (`https://zafirosad.github.io/STICK-LIFE/`), sin workflows.
-- Pruebas: verificación manual en vivo por HTTP local (375×812 y 768×1024, temas oscuro y claro).
+- Despliegue: GitHub Pages directo desde `main` de `ZafiroSad/STICK-LIFE` (`https://zafirosad.github.io/STICK-LIFE/`), sin workflows. **Push solo con permiso expreso.**
+- Lectura para VIERNES: herramienta `life_resumen` del MCP `puente` (`C:\Users\kevin\.stick\puente\server.py`).
+- Pruebas: en vivo por HTTP local en **`localhost:5173`** (ese puerto ya está en las Redirect URLs de Supabase por BUDGETS; otro puerto no vuelve del login).
 **Decisiones vigentes que no se re-litigan:**
-- Un solo `index.html` sin build + `localStorage` (`sticklife-v1`), servido en GitHub Pages desde `main`.
-- Solo hábitos (sin ánimo, prioridades ni módulo de gimnasio) y Gasolina; los datos viejos se conservan sin interfaz.
+- Un solo `index.html` sin build, servido en GitHub Pages desde `main`. Datos en Supabase (proyecto STICK SUITE, schema `life`), con copia local por usuario para abrir sin conexión.
+- Acceso solo con Google, como el resto de la familia. Hábitos desde cero; `sticklife-v1` no se migra ni se borra.
+- Solo hábitos (sin ánimo, prioridades ni módulo de gimnasio) y Gasolina.
 - Dock de 4 vistas (`Hoy · Hábitos · Gasolina · Resumen`) y cabecera mínima §7 (Recargar y Ajustes, sin logo ni título).
 - Visual: oscuro v3 «Negro puro» (`#000`, tarjetas `#1c1c1e`, sin grano ni masas) y claro v2 «Campo y Vidrio»; prefijo `vd-` en el panel.
 - Rachas y porcentajes siempre derivados del log; metas de cantidad ≤ 20 suman por toque directo sin abrir hoja.
 **Pendientes:**
-- Revisar en la app los registros de gasolina importados de Notion marcados «revisar» (6 en total, entre ellos 2026-01-01, 2026-03-16 y 2026-05-16).
-- Reinstalar la app en la pantalla de inicio del celular (y de la familia) desde la URL `/STICK-LIFE/`.
+- **Publicar v5.0:** push a `main` solo con permiso expreso; después, probar en `https://zafirosad.github.io/STICK-LIFE/` el login y la lectura desde el celular y el computador (la dirección ya está en las Redirect URLs).
+- Sesión de VIERNES: sumar `life_resumen` a `HERRAMIENTAS_PERMITIDAS` y hacer la vista (el servidor `puente` debe reiniciarse para ver la herramienta).
+- Revisar en la app los tanqueos de Notion marcados «revisar» (2026-01-01, 2026-03-16, 2026-05-16 y vecinos).
+- Reinstalar la app en la pantalla de inicio del celular desde la URL `/STICK-LIFE/`.
+- El oscuro de la app sigue en v3 «Negro puro»; el UI SYSTEM pasó a v4 «Grafito con luz» el 2026-12-14 (no se tocó en v5.0: fuera de alcance).
 - Recordatorios de hábitos: no implementados (PWA sin servidor).
-- `.claude/launch.json` permanece en la carpeta por error previo (protegida) e ignorada en git.
-> Resumen hecho con AGY y revisado por Claude Code (2026-12-13). El historial completo sigue debajo: buscar con Grep, no leerlo entero.
+> El historial completo sigue debajo: buscar con Grep, no leerlo entero.
+
+## v5.0.0 — inicio de sesión y datos en Supabase (2026-12-14)
+
+Pedido del Señor Stick: VIERNES (su panel de voz) ya lee BUDGETS por el MCP `puente` y debe leer
+también LIFE, que no se podía leer porque guardaba en el `localStorage` del teléfono. Decidió:
+publicar LIFE con inicio de sesión, **empezar los hábitos de cero** e **importar la gasolina desde
+Notion** a su cuenta.
+
+### Decisiones (no re-litigar sin discusión)
+1. **Proyecto STICK SUITE, schema propio `life`** (regla de la suite: app nueva = schema propio,
+   nunca tablas en `public`). Tablas `habitos`, `marcas` (llave `habito_id + fecha`) y `tanqueos`.
+   El cliente se crea con `db:{schema:"life"}`.
+2. **Acceso solo con Google**, como BUDGETS y el §6 del UI SYSTEM (sin correo y contraseña). A
+   diferencia de BUDGETS (flujo `implicit`), aquí va **PKCE**, que es lo que pide la bitácora de
+   seguridad; al ser HTML vanilla no existe la condición de carrera de React que obligó a BUDGETS.
+3. **`user_id` lo pone la base** (`default auth.uid()`); la app nunca lo envía. RLS con una
+   política por operación, `to authenticated`, columna calificada con su tabla, y todo `UPDATE`
+   con `WITH CHECK`. El rol `anon` no tiene ningún permiso sobre `life`.
+4. **`S` en memoria sigue siendo la verdad de la interfaz**; nada de la lógica de hábitos ni de
+   gasolina cambió. `save()` guarda copia local (`sticklife-nube-v1:<id de usuario>`) y programa
+   `sincronizar()`, que compara `S` contra `BASE` (última foto confirmada en la nube) y sube solo
+   la diferencia. Sin conexión el cambio queda pendiente y sube al volver (`online`, o cada 30 s).
+5. **Al abrir con conexión siempre se lee de la cuenta** (anillo de carga ~1 s); la copia local
+   solo se usa sin conexión. Al volver a la app tras más de 1 min oculta, se vuelve a leer (para
+   ver lo marcado en otro dispositivo) si no hay nada pendiente ni una hoja abierta. Conflictos:
+   gana la última escritura, fila por fila.
+6. **Ids UUID** (`nuevoId`) en hábitos y tanqueos: son la llave en la base. Restaurar un respaldo
+   viejo (ids cortos) les asigna UUID y arrastra el cambio a las marcas.
+7. **`sticklife-v1` no se migra ni se borra.** Queda en cada dispositivo, sin uso.
+8. **supabase-js va copiado en `vendor/`**, no desde un CDN: la app sigue funcionando sin conexión
+   y no depende de un tercero. Para actualizarlo: `npm pack @supabase/supabase-js@2` y copiar
+   `dist/umd/supabase.js`.
+9. **La clave pública (anon) va escrita en `index.html`** (`SB_KEY`): es su diseño, lo que protege
+   es RLS. La `service_role` jamás entra a este repositorio.
+10. **Gasolina de Notion por SQL**, no por el importador CSV de la app: entra directo a su cuenta
+    (el dueño único de `budgets_cuentas`) y se salta lo que ya exista (misma fecha, monto y km).
+    El importador CSV de la app se conserva.
+
+### Seguridad aplicada (criterios de `BITACORA-SEGURIDAD.md`)
+- Nada consulta la base antes de tener sesión. `redirectTo` fijo (`origin + pathname`).
+- Etiqueta CSP en el `<head>` (GitHub Pages no permite cabeceras): solo código propio y solo
+  conexión al proyecto de Supabase. Lleva `'unsafe-inline'` porque la app es un solo HTML con su
+  script dentro; es la limitación conocida de no tener build.
+- El service worker ya **no cachea nada fuera del propio origen**: antes guardaba cualquier GET,
+  y con Supabase eso habría devuelto datos viejos. Caché `sticklife-v3`.
+- Lo que viene de la base y se pinta pasa por `escH`; `icono` y `color` están restringidos por
+  `CHECK` en la tabla (se usan en nombres de clase).
+- Cerrar sesión borra la copia local de ese usuario.
+
+### Lectura para VIERNES
+`life_resumen()` en el puente: hábitos de hoy (hecho, avance, racha), % del día, % de la semana y
+de la pasada, por día, mejor racha activa, constancia 30 días; gasolina: último tanqueo, días
+desde entonces, costo por km (último tanque y promedio), gasto del mes, promedio mensual, km/mes y
+días entre tanqueos. **Es espejo de `vdToca/vdHecho/vdRacha/vdPct/vdPctDia/gasStats`: si cambia una
+regla aquí, hay que cambiarla en `server.py`.** No hay litros: el consumo es pesos por kilómetro.
+
+### Hecho en Supabase (2026-12-14, con visto bueno del Señor Stick, desde su Chrome)
+- `schema.sql` corrido: 3 tablas, RLS activo y 5 políticas cada una (4 de la app + `claude_lector_select`).
+- `importar-gasolina-notion.sql` corrido: 34 tanqueos, $4.060.000, una sola cuenta.
+- Schema `life` expuesto en Integrations → Data API → Settings → Exposed schemas.
+- Redirect URL agregada: `https://zafirosad.github.io/STICK-LIFE/` (exacta, sin comodín).
+- Clave pública: la `sb_publishable_…` del proyecto (la misma de BUDGETS), puesta en `SB_KEY`.
+
+### Lecciones de esta pasada
+- **El panel nuevo de Data API maneja la exposición con permisos.** Quitar un schema de «Exposed
+  schemas» y guardar **revoca los `grant` de tabla de `authenticated`** sobre ese schema; volver a
+  marcarlo no los repone. Si se toca esa lista, volver a correr los `grant` de `schema.sql`. No
+  usar «Exposed tables» del panel para `life`: le daría permisos también a `anon`.
+- El primer «Save» de esa pantalla puede no aplicarse sin avisar: confirmar siempre con una
+  petición real (`PGRST106 Invalid schema` = aún no está expuesto; `42501 permission denied` sin
+  sesión = expuesto y protegido).
+- `localhost:5173` comparte sesión de Supabase con BUDGETS en desarrollo (mismo origen y misma
+  clave `sb-<ref>-auth-token`): cerrar sesión en una la cierra en la otra. En GitHub Pages no pasa.
+
+### Verificado en vivo (2026-12-14, `localhost:5173`, Chrome del Señor Stick, su cuenta real)
+- Sin sesión y con la clave pública: lectura y escritura negadas en las tres tablas (`42501`, HTTP 401).
+- Login con Google: entra, la dirección queda limpia y existe la llave `…-code-verifier` (PKCE).
+- Lectura: 34 tanqueos, $4.060.000; Gasolina muestra $408/km, $312.308 al mes, 11 días entre tanqueos.
+- Hábito de prueba «Tomar agua»: creado desde las ideas, tres toques → en la base `tipo count`,
+  `meta 8`, marca de hoy con valor 3 y `user_id` de su cuenta, sin pendientes.
+- «Otro dispositivo»: borrada la copia local y recargada la página, el hábito y su 3 vuelven desde la nube.
+- Tanqueo de prueba: creado, editado (se leyó el valor editado desde la nube) y borrado.
+- Limpieza: hábito de prueba eliminado (su marca cayó con él). La cuenta queda con 0 hábitos y 34 tanqueos.
+- Cerrar sesión: vuelve al login, borra la copia local y vacía la memoria.
+- `life_resumen` del puente con datos reales: mismos $408/km y último tanqueo del 2026-12-03.
+- **Sin verificar aún:** la app publicada en GitHub Pages (no hay push) y el uso desde el celular;
+  el modo sin conexión solo se revisó por código, no se probó cortando la red.
 
 ## v4.0.0 — fuera el gimnasio; conteo sin entrar; Gasolina; cabecera §7 (2026-12-12)
 
