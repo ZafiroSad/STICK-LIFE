@@ -2226,7 +2226,7 @@ function gasEditar(id){
    No pasa por `S`/`sincronizar` ni deja copia local: Cuentas necesita conexión.
    Se vuelve a cerrar al salir de la vista, tras 1 minuto con la app oculta y al cerrar sesión. */
 const CU_VUELTAS=600000,CU_LARGO=6;
-let cuLlave=null,cuLista=[],cuBoveda,cuFase="",cuPin="",cuPin1="",cuFallos=0,cuHasta=0,cuOcupado=false,cuFiltro="",cuFiltroG="",cuPortaT=null;
+let cuLlave=null,cuLista=[],cuBoveda,cuFase="",cuPin="",cuPin1="",cuFallos=0,cuHasta=0,cuOcupado=false,cuFiltro="",cuFiltroG="",cuPortaT=null,cuCambio=null;
 const cuB64=b=>{let s="";new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s);};
 const cuBytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const cuNorm=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
@@ -2246,7 +2246,7 @@ async function cuDescifrar(txt,llave){
 }
 function cuBloquear(){
   const estaba=!!cuLlave;
-  cuLlave=null;cuLista=[];cuPin="";cuPin1="";cuFase="";cuFiltro="";cuFiltroG="";cuOcupado=false;
+  cuLlave=null;cuLista=[];cuPin="";cuPin1="";cuFase="";cuFiltro="";cuFiltroG="";cuOcupado=false;cuCambio=null;
   if(estaba){closeSheet();closeSheet2();}
 }
 const cuCabecera=acts=>`<div class="view-head cu-cab"><div><div class="label">Tu bóveda</div><div class="h1" style="margin-top:2px">Cuentas</div></div>${acts?`<div class="acts">${acts}</div>`:""}</div>`;
@@ -2287,7 +2287,10 @@ async function cuTraerBoveda(){
 function cuPintarCandado(aviso){
   const T={abrir:["Ingresa tu PIN","Tus cuentas están cifradas con él."],
     crear:["Crea un PIN de 6 dígitos","Protege tus cuentas. Si lo olvidas no se pueden recuperar."],
-    repetir:["Repite el PIN","Para confirmar que quedó bien."]}[cuFase];
+    repetir:["Repite el PIN","Para confirmar que quedó bien."],
+    actual:["PIN actual","Confirma que eres tú para cambiarlo."],
+    nuevo:["PIN nuevo","Seis dígitos. Si lo olvidas, las cuentas no se pueden recuperar."],
+    nuevo2:["Repite el PIN nuevo","Para confirmar que quedó bien."]}[cuFase];
   const v=$("#v-cuentas");
   v.innerHTML=cuCabecera()+`<div class="card cu-candado" id="cuCandado">
     <div class="cu-escudo">${IC.candado}</div>
@@ -2296,8 +2299,12 @@ function cuPintarCandado(aviso){
     <div class="cu-puntos${aviso?" mal":""}" id="cuPuntos">${"<i></i>".repeat(CU_LARGO)}</div>
     <div class="cu-teclas">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="cu-tecla" data-ct="${n}">${n}</button>`).join("")}
       <span></span><button class="cu-tecla" data-ct="0">0</button>
-      <button class="cu-tecla plana" data-ct="x" aria-label="Borrar">${IC.retro}</button></div></div>`;
-  v.onclick=e=>{const t=e.target.closest("[data-ct]");if(t)cuTecla(t.dataset.ct);};
+      <button class="cu-tecla plana" data-ct="x" aria-label="Borrar">${IC.retro}</button></div>
+    ${cuCambio?`<button class="btn-secondary" data-ccancel="1" style="width:100%;margin-top:16px">Cancelar</button>`:""}</div>`;
+  v.onclick=e=>{
+    if(e.target.closest("[data-ccancel]")){if(!cuOcupado)cuCambioFin(cuCambio);return;}
+    const t=e.target.closest("[data-ct]");if(t)cuTecla(t.dataset.ct);
+  };
   v.oninput=null;
   cuPintarPuntos();
 }
@@ -2322,6 +2329,7 @@ function cuMal(msg){cuOcupado=false;cuPin="";if(curView==="cuentas")cuPintarCand
 async function cuCompletar(){
   if(cuOcupado||cuPin.length!==CU_LARGO)return;
   const pin=cuPin;
+  if(cuCambio)return cuCambioPaso(pin);
   if(cuFase==="crear"){cuPin1=pin;cuPin="";cuFase="repetir";return cuPintarCandado();}
   if(cuFase==="repetir"){
     if(pin!==cuPin1){cuPin1="";cuFase="crear";return cuMal("No coinciden. Empieza de nuevo.");}
@@ -2339,15 +2347,28 @@ async function cuCompletar(){
     return;
   }
   cuOcupado=true;cuEstado("Abriendo…");
-  let ll;
-  try{ll=await cuDerivar(pin,cuBytes(cuBoveda.sal),cuBoveda.vueltas);await cuDescifrar(cuBoveda.prueba,ll);}
+  /* `pend` = un cambio de PIN que no alcanzó a terminar en este dispositivo (ver cuCambioPaso). */
+  let ll,pend=cuPendiente(),conPend=false;
+  try{ll=await cuProbar(pin,cuBoveda);}
   catch(e){
-    if(++cuFallos>=5){cuFallos=0;cuHasta=Date.now()+30000;return cuMal("Demasiados intentos. Espera 30 segundos.");}
-    return cuMal("PIN incorrecto");
+    if(pend){try{ll=await cuProbar(pin,pend);conPend=true;}catch(_){}}
+    if(!ll){
+      if(++cuFallos>=5){cuFallos=0;cuHasta=Date.now()+30000;return cuMal("Demasiados intentos. Espera 30 segundos.");}
+      return cuMal("PIN incorrecto");
+    }
   }
   try{
     const filas=await traerTabla("cuentas","id,cifrado","id"),lista=[];
     for(const f of filas){try{lista.push(Object.assign(await cuDescifrar(f.cifrado,ll),{id:f.id}));}catch(_){}}
+    if(pend){
+      const cuadra=!filas.length||lista.length>0;   // ¿las cuentas están cifradas con este PIN?
+      if(conPend){
+        if(!cuadra){cuPendiente(null);return cuMal("PIN incorrecto");}
+        if(!(await cuGuardarBoveda(pend)))return cuMal("No se pudo terminar el cambio de PIN. Revisa la conexión.");
+        cuBoveda=pend;
+      }else if(!cuadra)return cuMal("El cambio de PIN quedó a medias. Entra con el PIN nuevo.");
+      cuPendiente(null);
+    }
     if(curView!=="cuentas"){cuOcupado=false;return;}   // se fue de la vista mientras abría: queda cerrada
     cuLlave=ll;cuLista=lista;cuFallos=0;cuOcupado=false;cuPin="";cuFase="";
     renderCuentas();
@@ -2355,6 +2376,94 @@ async function cuCompletar(){
     console.warn("No se pudieron leer las cuentas:",e&&e.message||e);
     cuMal("No se pudieron leer las cuentas. Revisa la conexión.");
   }
+}
+/* ---------- Cambiar el PIN (v5.4) ----------
+   Pide el PIN actual y el nuevo dos veces. Con el nuevo sale otra llave (y otra sal), así que
+   TODAS las cuentas se descifran con la vieja y se vuelven a cifrar con la nueva. Son dos
+   escrituras (cuentas y bóveda) y la base no las hace juntas, por eso:
+   1) antes de escribir se anota en este dispositivo la bóveda nueva (sal + prueba; no es secreto);
+   2) se suben las cuentas (una sola petición: entran todas o ninguna);
+   3) se actualiza la bóveda; si falla, se devuelven las cuentas a como estaban.
+   Si aun así queda a medias (se cae la red entre 2 y 3), al abrir se prueba también la bóveda
+   anotada y el cambio se termina solo al entrar con el PIN nuevo. */
+const cuPendClave=()=>"stick:life:cuPend:"+(USUARIO&&USUARIO.id||"");
+function cuPendiente(v){
+  try{
+    if(v===undefined)return JSON.parse(localStorage.getItem(cuPendClave())||"null");
+    if(v===null)localStorage.removeItem(cuPendClave());else localStorage.setItem(cuPendClave(),JSON.stringify(v));
+  }catch(e){}
+  return null;
+}
+async function cuProbar(pin,b){const k=await cuDerivar(pin,cuBytes(b.sal),b.vueltas);await cuDescifrar(b.prueba,k);return k;}
+async function cuGuardarBoveda(fila){
+  const r=await nube.from("boveda").update(fila).eq("user_id",USUARIO.id).select("sal").then(x=>x,e=>({error:e}));
+  return !r.error&&!!r.data&&r.data.length===1&&r.data[0].sal===fila.sal;
+}
+function cuCambiarPin(){
+  if(!cuLlave||cuCambio)return;
+  cuCambio={llave:cuLlave,lista:cuLista};
+  cuLlave=null;cuPin="";cuPin1="";cuFase="actual";
+  renderCuentas();
+}
+/* Sale del cambio y vuelve a la lista con el PIN de antes. */
+function cuCambioFin(cb,msg){
+  if(!cb||cuCambio!==cb)return;
+  cuLlave=cb.llave;cuLista=cb.lista;cuCambio=null;cuPin="";cuPin1="";cuFase="";cuOcupado=false;
+  if(msg)toast(msg);
+  if(curView==="cuentas")renderCuentas();else cuBloquear();
+}
+/* Deja la bóveda cerrada y la vuelve a leer: el siguiente PIN que entre decide en qué quedó. */
+function cuCambioDudoso(msg){cuBloquear();cuBoveda=undefined;toast(msg);if(curView==="cuentas")renderCuentas();}
+async function cuCambioPaso(pin){
+  const cb=cuCambio;
+  if(cuFase==="actual"){
+    cuOcupado=true;cuEstado("Comprobando…");
+    try{cb.vieja=await cuProbar(pin,cuBoveda);}
+    catch(e){
+      if(cuCambio!==cb)return;
+      if(++cuFallos>=5){cuFallos=0;cuHasta=Date.now()+30000;return cuMal("Demasiados intentos. Espera 30 segundos.");}
+      return cuMal("PIN incorrecto");
+    }
+    if(cuCambio!==cb)return;
+    cuFallos=0;cuOcupado=false;cuPin="";cuFase="nuevo";return cuPintarCandado();
+  }
+  if(cuFase==="nuevo"){cuPin1=pin;cuPin="";cuFase="nuevo2";return cuPintarCandado();}
+  if(pin!==cuPin1){cuPin1="";cuFase="nuevo";return cuMal("No coinciden. Escribe el PIN nuevo otra vez.");}
+  cuOcupado=true;cuEstado("Cambiando el PIN…");
+  let filas,nuevas=[],lista=[],fila,ll;
+  try{
+    filas=await traerTabla("cuentas","id,cifrado","id");
+    const sal=crypto.getRandomValues(new Uint8Array(16));
+    ll=await cuDerivar(pin,sal,CU_VUELTAS);
+    for(const f of filas){
+      let d;try{d=cuDatos(await cuDescifrar(f.cifrado,cb.vieja));}catch(_){continue;}   // ya era ilegible: se deja igual
+      nuevas.push({id:f.id,cifrado:await cuCifrar(d,ll)});lista.push(Object.assign(d,{id:f.id}));
+    }
+    fila={sal:cuB64(sal),vueltas:CU_VUELTAS,prueba:await cuCifrar({ok:1},ll)};
+  }catch(e){
+    console.warn("Cambio de PIN, no se pudo preparar:",e&&e.message||e);
+    return cuCambioFin(cb,"No se pudo cambiar el PIN. Revisa la conexión.");
+  }
+  if(cuCambio!==cb)return;          // se cerró la bóveda mientras preparaba: no se escribió nada
+  cuPendiente(fila);
+  if(nuevas.length){
+    let r;
+    try{r=await nube.from("cuentas").upsert(nuevas);}
+    catch(e){return cuCambioDudoso("Se cortó la conexión cambiando el PIN. Vuelve a entrar.");}   // no se sabe si entró
+    if(r.error){cuPendiente(null);return cuCambioFin(cb,"No se pudo cambiar el PIN. Sigue el anterior.");}
+  }
+  if(!(await cuGuardarBoveda(fila))&&!(await cuGuardarBoveda(fila))){
+    const viejas=filas.filter(f=>nuevas.some(n=>n.id===f.id)).map(f=>({id:f.id,cifrado:f.cifrado}));
+    const d=viejas.length?await nube.from("cuentas").upsert(viejas).then(x=>x,e=>({error:e})):{};
+    if(d.error)return cuCambioDudoso("El cambio de PIN quedó a medias. Vuelve a entrar con el PIN nuevo.");
+    cuPendiente(null);
+    return cuCambioFin(cb,"No se pudo cambiar el PIN. Sigue el anterior.");
+  }
+  cuPendiente(null);cuBoveda=fila;
+  if(cuCambio!==cb)return;          // se cerró mientras tanto: el PIN ya es el nuevo
+  cuLlave=ll;cuLista=lista;cuCambio=null;cuPin="";cuPin1="";cuFase="";cuOcupado=false;
+  toast("PIN cambiado");
+  if(curView==="cuentas")renderCuentas();else cuBloquear();
 }
 /* En computador el PIN también entra por teclado. */
 document.addEventListener("keydown",e=>{
@@ -2448,12 +2557,14 @@ function cuPintarLista(){
     const chips=cuChipsHTML();
     h+=`<div class="field" style="margin-bottom:0"><input type="search" id="cuQ" placeholder="Buscar entre ${cuLista.length} ${cuLista.length===1?"cuenta":"cuentas"}" value="${escH(cuFiltro)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar cuenta"></div>
       <div class="cu-chips" id="cuChips"${chips?"":" hidden"}>${chips}</div>
-      <div id="cuFilas" class="list-stagger">${cuFilasHTML()}</div>
-      <div class="aj-bloque"><button class="aj-fila" data-cauto="1"><span>Agrupar por tipo de sitio</span><span class="der">Sugerir</span></button></div>`;
+      <div id="cuFilas" class="list-stagger">${cuFilasHTML()}</div>`;
   }
+  h+=`<div class="aj-bloque">${cuLista.length?`<button class="aj-fila" data-cauto="1"><span>Agrupar por tipo de sitio</span><span class="der">Sugerir</span></button>`:""}
+    <button class="aj-fila" data-cpin="1"><span>Cambiar PIN</span><span class="der">Seis dígitos</span></button></div>`;
   v.innerHTML=h;
   v.onclick=e=>{
-    const t=e.target.closest("[data-cnueva],[data-cbloq],[data-cid],[data-ccop],[data-cgrupo],[data-cauto]");if(!t)return;
+    const t=e.target.closest("[data-cnueva],[data-cbloq],[data-cid],[data-ccop],[data-cgrupo],[data-cauto],[data-cpin]");if(!t)return;
+    if(t.dataset.cpin)return cuCambiarPin();
     if(t.dataset.cnueva)return cuEditar(null);
     if(t.dataset.cbloq){cuBloquear();return renderCuentas();}
     if(t.dataset.cauto)return cuAutoAgrupar();
@@ -2609,7 +2720,7 @@ function abrirAjustes(){
       <input type="file" id="ajFile" accept="application/json,.json" style="display:none"></div>
     <div class="aj-bloque">
       <button class="aj-fila salir" id="ajSalir">Cerrar sesión</button></div>
-    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.3.0</p>`);
+    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.4.0</p>`);
   $("#ajTema").onclick=()=>{const c=!document.documentElement.classList.contains("light");ponerTema(c);
     $("#ajTema").firstElementChild.textContent="Tema "+(c?"claro":"oscuro");};
   $("#ajExp").onclick=exportData;
