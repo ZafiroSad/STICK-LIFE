@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <!-- Seguridad: la página solo carga código propio y solo habla con el proyecto de Supabase.
      (GitHub Pages no deja configurar cabeceras; esta etiqueta hace el mismo trabajo.) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://kteqbqdbgopdqjpmoqte.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://kteqbqdbgopdqjpmoqte.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- Cliente oficial de Supabase (supabase-js 2.120.0), copiado en la carpeta: sin CDN de terceros -->
 <script src="./vendor/supabase.js"></script>
@@ -857,7 +857,15 @@ html:not(.light) .cu-row{border-color:transparent}
 .cu-abrir:active{transform:scale(.985)}
 .cu-ini{width:38px;height:38px;flex:none;border-radius:12px;background:var(--v-fondo-2);display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:800;color:var(--tinta)}
-.cu-ini.banco{color:var(--emerald)} .cu-ini.usuario{color:var(--sky)} .cu-ini.otros{color:var(--violet)}
+.cu-chips{display:flex;gap:6px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 2px;scrollbar-width:none}
+.cu-chips::-webkit-scrollbar{display:none}
+.cu-chips.en-hoja{flex-wrap:wrap;overflow:visible;margin:0 0 10px;padding:0}
+.cu-chip{flex:none;padding:8px 13px;border-radius:999px;border:1px solid var(--v-borde);background:var(--v-fondo-2);color:var(--zinc-400);
+  font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;
+  transition:transform var(--t-toque) var(--ease),background var(--t-hover) var(--ease),color var(--t-hover) var(--ease)}
+.cu-chip i{font-style:normal;font-weight:600;opacity:.6;margin-left:3px;font-variant-numeric:tabular-nums}
+.cu-chip.on{background:var(--tinta);border-color:var(--tinta);color:var(--contratinta)}
+.cu-chip:active{transform:scale(.96)}
 .cu-ico{width:40px;height:40px;flex:none;border-radius:999px;background:none;border:none;color:var(--zinc-400);cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:transform var(--t-toque) var(--ease),color var(--t-toque) var(--ease)}
 .cu-ico:active{transform:scale(.9)}
@@ -875,6 +883,7 @@ html.light .cu-tecla:not(.plana),html.light .cu-escudo,html.light .cu-ini,html.l
 @media (hover:hover) and (pointer:fine){
   .cu-tecla:hover{transform:translateY(-2px)}
   .cu-ico:hover{color:var(--tinta)}
+  .cu-chip:not(.on):hover{color:var(--tinta)}
 }
 
 </style>
@@ -2208,7 +2217,7 @@ function gasEditar(id){
 /* ============================================================
    VISTA: CUENTAS (v5.2) — bóveda de contraseñas cifrada con un PIN
    ============================================================
-   Cada cuenta = {id, sitio, tipo, usuario, correo, alt, contra}. A la base NUNCA sube texto
+   Cada cuenta = {id, sitio, grupo, usuario, correo, alt, contra}. A la base NUNCA sube texto
    legible: cada cuenta se cifra en este dispositivo (AES-GCM de 256 bits) con una llave que sale
    del PIN (PBKDF2, 600.000 vueltas) y solo vive en memoria mientras la vista está abierta.
    Tablas: `life.boveda` (una fila por usuario: la sal y una prueba cifrada para saber si el PIN
@@ -2217,8 +2226,7 @@ function gasEditar(id){
    No pasa por `S`/`sincronizar` ni deja copia local: Cuentas necesita conexión.
    Se vuelve a cerrar al salir de la vista, tras 1 minuto con la app oculta y al cerrar sesión. */
 const CU_VUELTAS=600000,CU_LARGO=6;
-const CU_TIPOS=[["banco","Bancos"],["usuario","Con usuario"],["general","General"],["otros","Otros"]];
-let cuLlave=null,cuLista=[],cuBoveda,cuFase="",cuPin="",cuPin1="",cuFallos=0,cuHasta=0,cuOcupado=false,cuFiltro="",cuPortaT=null;
+let cuLlave=null,cuLista=[],cuBoveda,cuFase="",cuPin="",cuPin1="",cuFallos=0,cuHasta=0,cuOcupado=false,cuFiltro="",cuFiltroG="",cuPortaT=null;
 const cuB64=b=>{let s="";new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s);};
 const cuBytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const cuNorm=s=>String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
@@ -2238,7 +2246,7 @@ async function cuDescifrar(txt,llave){
 }
 function cuBloquear(){
   const estaba=!!cuLlave;
-  cuLlave=null;cuLista=[];cuPin="";cuPin1="";cuFase="";cuFiltro="";cuOcupado=false;
+  cuLlave=null;cuLista=[];cuPin="";cuPin1="";cuFase="";cuFiltro="";cuFiltroG="";cuOcupado=false;
   if(estaba){closeSheet();closeSheet2();}
 }
 const cuCabecera=acts=>`<div class="view-head cu-cab"><div><div class="label">Tu bóveda</div><div class="h1" style="margin-top:2px">Cuentas</div></div>${acts?`<div class="acts">${acts}</div>`:""}</div>`;
@@ -2356,25 +2364,77 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Backspace"){e.preventDefault();cuTecla("x");}
 });
 
+/* ---------- Grupos (v5.3) ----------
+   Cada cuenta lleva `grupo`: un nombre libre que escribe el usuario (Bancos, Juegos, Trabajo…).
+   No hay tabla de grupos: un grupo existe mientras alguna cuenta lo use. Las cuentas guardadas
+   en v5.2 traían `tipo` (banco, usuario, general, otros): se leen con el nombre equivalente y
+   pasan a `grupo` la próxima vez que se guardan. */
+const CU_VIEJOS={banco:"Bancos",usuario:"Con usuario",general:"General",otros:"Otros"};
+const CU_COLORES=["emerald","sky","violet","amber","orange","rose","teal","slate"];
+const cuGrupoDe=c=>String(c.grupo||CU_VIEJOS[c.tipo]||"General").trim()||"General";
+const cuDatos=c=>({sitio:c.sitio||"",grupo:cuGrupoDe(c),usuario:c.usuario||"",correo:c.correo||"",alt:c.alt||"",contra:c.contra||""});
+function cuGrupos(){
+  const n={};cuLista.forEach(c=>{const g=cuGrupoDe(c);n[g]=(n[g]||0)+1;});
+  return Object.keys(n).sort((a,b)=>a.localeCompare(b,"es",{sensitivity:"base"})).map(g=>[g,n[g]]);
+}
+/* El color de un grupo sale de su nombre: siempre el mismo, sin guardarlo. */
+function cuColor(g){let h=0;for(const ch of cuNorm(g))h=(h*31+ch.charCodeAt(0))>>>0;return CU_COLORES[h%CU_COLORES.length];}
+/* Sugerencia de grupo según el sitio, para ordenar de una vez lo que vino de Notion. */
+const CU_SUGERIDOS=[
+  ["Bancos y pagos",["nequi","nu","coink","falabella","paypal","hapi","bancolombia","davivienda","daviplata","bbva","bold","binance","lulo","rappipay"]],
+  ["Juegos",["steam","riot","valorant","epic","ea","ubisoft","battle","activision","roblox","nintendo","xbox","playstation","rockstar","minecraft"]],
+  ["Redes",["instagram","facebook","pinterest","tiktok","twitter","x","discord","youtube","linkedin","snapchat","telegram","reddit"]],
+  ["Correo",["gmail","outlook","hotmail","yahoo","icloud","proton"]],
+  ["Compras",["amazon","aliexpress","mercado","hm","dropi","shein","temu","exito","rappi"]],
+  ["Entretenimiento",["cine","cinemark","netflix","spotify","dgo","disney","hbo","max","prime","crunchyroll","twitch"]],
+  ["Trabajo y estudio",["autodesk","canva","duolingo","mega","notion","github","aportes","upb","drive","dropbox","adobe","chatgpt","claude","supabase","vercel"]],
+  ["Servicios",["enel","eco","ecopetrol","bodytech","apple","samsung","google","claro","movistar","tigo","microsoft"]]
+];
+function cuSugerido(sitio){
+  const pal=cuNorm(sitio).split(/[^a-z0-9]+/).filter(Boolean);
+  for(const [g,claves] of CU_SUGERIDOS)if(claves.some(k=>pal.includes(k)))return g;
+  return "";
+}
+/* Guarda una o varias cuentas ya cambiadas en memoria. Si la subida falla, devuelve false. */
+async function cuSubir(cs){
+  const filas=[];for(const c of cs)filas.push({id:c.id,cifrado:await cuCifrar(cuDatos(c))});
+  const r=await nube.from("cuentas").upsert(filas).then(x=>x,e=>({error:e}));
+  if(r.error){console.warn("No se pudo guardar:",r.error.message||r.error);return false;}
+  return true;
+}
+
 /* ---------- Lista ---------- */
-const cuDatos=c=>({sitio:c.sitio||"",tipo:c.tipo||"general",usuario:c.usuario||"",correo:c.correo||"",alt:c.alt||"",contra:c.contra||""});
+function cuChipsHTML(){
+  const gs=cuGrupos();if(gs.length<2)return "";
+  if(cuFiltroG&&!gs.some(g=>g[0]===cuFiltroG))cuFiltroG="";
+  return `<button class="cu-chip${cuFiltroG?"":" on"}" data-cgrupo="">Todas <i>${cuLista.length}</i></button>`+
+    gs.map(([g,n])=>`<button class="cu-chip${cuFiltroG===g?" on":""}" data-cgrupo="${escH(g)}">${escH(g)} <i>${n}</i></button>`).join("");
+}
 function cuFilasHTML(){
   const q=cuNorm(cuFiltro);
-  const ls=cuLista.filter(c=>!q||cuNorm(c.sitio+" "+c.usuario+" "+c.correo+" "+c.alt).includes(q))
+  const ls=cuLista.filter(c=>(!cuFiltroG||cuGrupoDe(c)===cuFiltroG)&&(!q||cuNorm(c.sitio+" "+c.usuario+" "+c.correo+" "+c.alt+" "+cuGrupoDe(c)).includes(q)))
     .sort((a,b)=>String(a.sitio).localeCompare(String(b.sitio),"es",{sensitivity:"base"}));
-  if(!ls.length)return `<p class="sub" style="text-align:center;margin-top:28px">Ninguna cuenta coincide con «${escH(cuFiltro)}».</p>`;
+  if(!ls.length)return `<p class="sub" style="text-align:center;margin-top:28px">${q?`Ninguna cuenta coincide con «${escH(cuFiltro)}».`:"No hay cuentas en este grupo."}</p>`;
   let h="";
-  CU_TIPOS.forEach(([t,nombre])=>{
-    const g=ls.filter(c=>(c.tipo||"general")===t);if(!g.length)return;
-    h+=`<div class="card-head" style="margin:18px 0 8px"><div class="label">${nombre}</div><span class="label-mono">${g.length}</span></div>`;
-    g.forEach(c=>{
+  cuGrupos().forEach(([g])=>{
+    const gr=ls.filter(c=>cuGrupoDe(c)===g);if(!gr.length)return;
+    const col=cuColor(g);
+    h+=`<div class="card-head" style="margin:18px 0 8px"><div class="label">${escH(g)}</div><span class="label-mono">${gr.length}</span></div>`;
+    gr.forEach(c=>{
       h+=`<div class="cu-row"><button class="cu-abrir" data-cid="${c.id}">
-          <div class="cu-ini ${t}">${escH((String(c.sitio).trim()[0]||"?").toUpperCase())}</div>
+          <div class="cu-ini" style="color:var(--${col})">${escH((String(c.sitio).trim()[0]||"?").toUpperCase())}</div>
           <div class="gs-cuerpo"><div class="gs-valor">${escH(c.sitio)}</div><div class="gs-meta">${escH(c.usuario||c.correo||c.alt||"Sin usuario")}</div></div></button>
         ${c.contra?`<button class="cu-ico" data-ccop="${c.id}" aria-label="Copiar contraseña de ${escH(c.sitio)}" title="Copiar contraseña">${IC.copiar}</button>`:""}</div>`;
     });
   });
   return h;
+}
+/* Repinta solo los chips y las filas: la cabecera y el buscador no se tocan (no se pierde el foco). */
+function cuRepintar(){
+  const ch=$("#cuChips"),f=$("#cuFilas");if(!f)return cuPintarLista();
+  if(ch){const x=ch.scrollLeft;ch.innerHTML=cuChipsHTML();ch.hidden=!ch.innerHTML;ch.scrollLeft=x;}
+  f.classList.remove("list-stagger");f.innerHTML=cuFilasHTML();
+  const q=$("#cuQ");if(q)q.placeholder=`Buscar entre ${cuLista.length} ${cuLista.length===1?"cuenta":"cuentas"}`;
 }
 function cuPintarLista(){
   const v=$("#v-cuentas");
@@ -2382,27 +2442,26 @@ function cuPintarLista(){
     <button class="btn-primary vd-mini" data-cnueva="1">+ Nueva</button>`);
   if(!cuLista.length){
     h+=`<div class="card vd-empty"><div class="h3">Tu bóveda está vacía</div>
-      <p class="sub" style="margin:6px 0 14px">Agrega tu primera cuenta o trae las que tienes en Notion.</p>
-      <button class="btn-primary" style="width:100%" data-cnueva="1">Nueva cuenta</button>
-      <button class="btn-secondary" style="width:100%;margin-top:10px" data-cimp="1">Importar CSV de Notion</button></div>`;
+      <p class="sub" style="margin:6px 0 14px">Agrega tu primera cuenta.</p>
+      <button class="btn-primary" style="width:100%" data-cnueva="1">Nueva cuenta</button></div>`;
   }else{
+    const chips=cuChipsHTML();
     h+=`<div class="field" style="margin-bottom:0"><input type="search" id="cuQ" placeholder="Buscar entre ${cuLista.length} ${cuLista.length===1?"cuenta":"cuentas"}" value="${escH(cuFiltro)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Buscar cuenta"></div>
+      <div class="cu-chips" id="cuChips"${chips?"":" hidden"}>${chips}</div>
       <div id="cuFilas" class="list-stagger">${cuFilasHTML()}</div>
-      <div class="aj-bloque"><button class="aj-fila" data-cimp="1"><span>Importar CSV de Notion</span><span class="der">Elegir archivo</span></button></div>`;
+      <div class="aj-bloque"><button class="aj-fila" data-cauto="1"><span>Agrupar por tipo de sitio</span><span class="der">Sugerir</span></button></div>`;
   }
-  h+=`<input type="file" id="cuFile" accept=".csv,text/csv" style="display:none">`;
   v.innerHTML=h;
   v.onclick=e=>{
-    const t=e.target.closest("[data-cnueva],[data-cbloq],[data-cimp],[data-cid],[data-ccop]");if(!t)return;
+    const t=e.target.closest("[data-cnueva],[data-cbloq],[data-cid],[data-ccop],[data-cgrupo],[data-cauto]");if(!t)return;
     if(t.dataset.cnueva)return cuEditar(null);
     if(t.dataset.cbloq){cuBloquear();return renderCuentas();}
-    if(t.dataset.cimp)return $("#cuFile").click();
+    if(t.dataset.cauto)return cuAutoAgrupar();
+    if(t.dataset.cgrupo!==undefined){cuFiltroG=t.dataset.cgrupo;return cuRepintar();}
     if(t.dataset.cid)return cuVer(t.dataset.cid);
     if(t.dataset.ccop){const c=cuLista.find(x=>x.id===t.dataset.ccop);if(c)cuCopiar(c.contra,"Contraseña copiada",t,true);}
   };
-  /* Buscar repinta solo las filas: si se rehiciera la vista, el campo perdería el foco a cada letra. */
-  v.oninput=e=>{if(e.target.id!=="cuQ")return;cuFiltro=e.target.value;const f=$("#cuFilas");f.classList.remove("list-stagger");f.innerHTML=cuFilasHTML();};
-  $("#cuFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)cuImportar(f);};
+  v.oninput=e=>{if(e.target.id!=="cuQ")return;cuFiltro=e.target.value;cuRepintar();};
 }
 /* Copiar. Una contraseña copiada se borra del portapapeles a los 30 s (si la app sigue al frente). */
 async function cuCopiar(txt,msg,btn,secreto){
@@ -2417,17 +2476,66 @@ async function cuCopiar(txt,msg,btn,secreto){
   if(secreto){clearTimeout(cuPortaT);cuPortaT=setTimeout(()=>{try{navigator.clipboard.writeText("").catch(()=>{});}catch(_){}},30000);}
 }
 
+/* ---------- Elegir grupo: los que ya existen a un toque, o uno nuevo escrito ---------- */
+function cuGrupoCampo(actual){
+  const gs=cuGrupos().map(g=>g[0]);
+  return `<div class="field"><label>Grupo</label>
+    ${gs.length?`<div class="cu-chips en-hoja" id="cuGChips">${gs.map(g=>`<button type="button" class="cu-chip${g===actual?" on":""}" data-cg="${escH(g)}">${escH(g)}</button>`).join("")}</div>`:""}
+    <input type="text" id="cuF-grupo" value="${escH(actual)}" placeholder="Nuevo grupo" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false"></div>`;
+}
+function cuGrupoBind(raiz){
+  const inp=raiz.querySelector("#cuF-grupo"),ch=raiz.querySelector("#cuGChips");if(!inp)return;
+  const marcar=()=>{if(ch)[...ch.children].forEach(b=>b.classList.toggle("on",b.dataset.cg===inp.value.trim()));};
+  if(ch)ch.onclick=e=>{const b=e.target.closest("[data-cg]");if(!b)return;inp.value=b.dataset.cg;marcar();};
+  inp.oninput=marcar;
+}
+/* Mover una cuenta de grupo sin abrir el editor completo. */
+function cuMover(id){
+  const c=cuLista.find(x=>x.id===id);if(!c)return;
+  openSheet2(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">Mover «${escH(c.sitio)}»</div><button class="close-x" data-close>×</button></div>
+    <div style="margin-top:12px">${cuGrupoCampo(cuGrupoDe(c))}</div>
+    <button class="btn-primary" id="cuMvOk" style="width:100%">Mover</button>`);
+  cuGrupoBind($("#sheet2"));
+  $("#cuMvOk").onclick=async()=>{
+    const g=$("#cuF-grupo").value.trim()||"General",antes=c.grupo,b=$("#cuMvOk");
+    if(!cuLlave)return closeSheet2();
+    b.disabled=true;c.grupo=g;
+    if(!(await cuSubir([c]))){c.grupo=antes;b.disabled=false;return toast("No se pudo mover. Revisa la conexión.");}
+    delete c.tipo;closeSheet2();toast("Movida a "+g);
+    const l=$("#cuVGrupo");if(l)l.textContent=g;
+    if(curView==="cuentas"&&cuLlave)cuRepintar();
+  };
+}
+/* Un toque para ordenar todo: propone un grupo por sitio conocido y deja igual lo que no reconoce. */
+function cuAutoAgrupar(){
+  const cambios=cuLista.map(c=>[c,cuSugerido(c.sitio)]).filter(([c,g])=>g&&g!==cuGrupoDe(c));
+  if(!cambios.length)return toast("No hay nada que reagrupar");
+  const n={};cambios.forEach(([,g])=>n[g]=(n[g]||0)+1);
+  const detalle=Object.keys(n).sort().map(g=>`${escH(g)} (${n[g]})`).join(" · ");
+  confirmSheet({title:"Agrupar por tipo de sitio",message:`Se mueven ${cambios.length} ${cambios.length===1?"cuenta":"cuentas"}: ${detalle}. Las que no reconozco quedan donde están, y después puedes mover cualquiera a mano.`,cta:"Agrupar",
+    onConfirm:async()=>{
+      if(!cuLlave)return;
+      const antes=cambios.map(([c])=>[c,c.grupo,c.tipo]);
+      cambios.forEach(([c,g])=>{c.grupo=g;});
+      toast("Reagrupando…");
+      if(!(await cuSubir(cambios.map(x=>x[0])))){antes.forEach(([c,g])=>{c.grupo=g;});return toast("No se pudo reagrupar. Revisa la conexión.");}
+      cambios.forEach(([c])=>{delete c.tipo;});
+      cuFiltroG="";toast(`${cambios.length} cuentas reagrupadas`);
+      if(curView==="cuentas"&&cuLlave)cuRepintar();
+    }});
+}
+
 /* ---------- Ficha de una cuenta ---------- */
 function cuVer(id){
   const c=cuLista.find(x=>x.id===id);if(!c)return;
-  const tipo=(CU_TIPOS.find(t=>t[0]===c.tipo)||CU_TIPOS[2])[1];
   const dato=(k,et,secreto)=>c[k]?`<div class="cu-dato"><div><span>${et}</span><b id="cuV-${k}">${secreto?"••••••••••":escH(c[k])}</b></div>
     ${secreto?`<button class="cu-ico" data-cver="${k}" aria-label="Mostrar u ocultar">${IC.ojo}</button>`:""}
     <button class="cu-ico" data-ccampo="${k}" aria-label="Copiar ${et.toLowerCase()}">${IC.copiar}</button></div>`:"";
   const cuerpo=dato("usuario","Usuario")+dato("correo","Correo")+dato("alt","Correo alternativo")+dato("contra","Contraseña",true);
-  openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div><div class="label">${tipo}</div><div class="h2" style="margin-top:2px">${escH(c.sitio)}</div></div><button class="close-x" data-close>×</button></div>
+  openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div><div class="label" id="cuVGrupo">${escH(cuGrupoDe(c))}</div><div class="h2" style="margin-top:2px">${escH(c.sitio)}</div></div><button class="close-x" data-close>×</button></div>
     ${cuerpo?`<div class="cu-datos">${cuerpo}</div>`:`<p class="sub" style="margin-top:12px">Esta cuenta aún no tiene datos.</p>`}
-    <div style="display:flex;gap:8px;margin-top:20px">
+    <button class="aj-fila" id="cuMv" style="margin:14px 0 0"><span>Grupo</span><span class="der">Mover</span></button>
+    <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn-secondary" style="flex:1" id="cuEd">Editar</button>
       <button class="btn-danger" style="flex:1" id="cuDel">Eliminar</button></div>`);
   const MSG={usuario:"Usuario copiado",correo:"Correo copiado",alt:"Correo copiado",contra:"Contraseña copiada"};
@@ -2437,6 +2545,7 @@ function cuVer(id){
     const b=$("#cuV-"+t.dataset.cver),visto=t.classList.toggle("ok");
     b.textContent=visto?c[t.dataset.cver]:"••••••••••";
   };
+  $("#cuMv").onclick=()=>cuMover(id);
   $("#cuEd").onclick=()=>cuEditar(id);
   $("#cuDel").onclick=()=>confirmSheet({title:"Eliminar cuenta",message:`Se borra «${escH(c.sitio)}» de tu bóveda. No se puede deshacer.`,cta:"Eliminar",danger:true,
     onConfirm:async()=>{
@@ -2447,75 +2556,28 @@ function cuVer(id){
 }
 function cuEditar(id){
   const c=id?cuLista.find(x=>x.id===id):null,d=cuDatos(c||{});
+  if(!c)d.grupo=cuFiltroG||"";   // cuenta nueva: el grupo que se esté viendo, o vacío para que se sugiera
   const campo=(k,et,ph,extra)=>`<div class="field"><label>${et}</label><input type="text" id="cuF-${k}" value="${escH(d[k])}" placeholder="${ph}" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"${extra||""}></div>`;
   openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">${c?"Editar cuenta":"Nueva cuenta"}</div><button class="close-x" data-close>×</button></div>
     <div style="margin-top:12px">${campo("sitio","Sitio","Netflix")}</div>
-    <div class="field"><label>Grupo</label><select id="cuF-tipo">${CU_TIPOS.map(([t,n])=>`<option value="${t}"${d.tipo===t?" selected":""}>${n}</option>`).join("")}</select></div>
+    ${cuGrupoCampo(d.grupo)}
     ${campo("usuario","Usuario","Opcional")}${campo("correo","Correo","nombre@correo.com",' inputmode="email"')}${campo("alt","Correo alternativo","Opcional",' inputmode="email"')}${campo("contra","Contraseña","")}
     <button class="btn-primary" id="cuOk" style="width:100%;margin-top:6px">${c?"Guardar cambios":"Guardar cuenta"}</button>`);
+  cuGrupoBind($("#sheet"));
+  const sitio=$("#cuF-sitio"),grupo=$("#cuF-grupo");
+  /* En una cuenta nueva, al escribir el sitio se propone su grupo (si aún no se eligió uno). */
+  if(!c)sitio.onblur=()=>{if(grupo.value.trim()&&grupo.dataset.auto!=="1")return;const g=cuSugerido(sitio.value);if(g){grupo.value=g;grupo.dataset.auto="1";grupo.dispatchEvent(new Event("input"));}};
+  grupo.addEventListener("input",e=>{if(e.isTrusted)grupo.dataset.auto="";});
   $("#cuOk").onclick=async()=>{
-    const n={};["sitio","usuario","correo","alt","contra"].forEach(k=>n[k]=$("#cuF-"+k).value.trim());n.tipo=$("#cuF-tipo").value;
+    const n={};["sitio","usuario","correo","alt","contra"].forEach(k=>n[k]=$("#cuF-"+k).value.trim());n.grupo=grupo.value.trim()||"General";
     if(!n.sitio)return toast("Escribe el nombre del sitio");
     if(!cuLlave)return closeSheet();
     const b=$("#cuOk");b.disabled=true;
-    const fila={id:c?c.id:nuevoId(),cifrado:await cuCifrar(n)};
-    const r=await nube.from("cuentas").upsert(fila).then(x=>x,e=>({error:e}));
-    if(r.error){b.disabled=false;return toast("No se pudo guardar. Revisa la conexión.");}
-    if(c)Object.assign(c,n);else cuLista.push(Object.assign(n,{id:fila.id}));
+    const nueva=Object.assign({},n,{id:c?c.id:nuevoId()});
+    if(!(await cuSubir([nueva]))){b.disabled=false;return toast("No se pudo guardar. Revisa la conexión.");}
+    if(c){Object.assign(c,n);delete c.tipo;}else cuLista.push(nueva);
     closeSheet();toast(c?"Cuenta actualizada":"Cuenta guardada");if(curView==="cuentas"&&cuLlave)cuPintarLista();
   };
-}
-
-/* ---------- Importar el CSV que exporta Notion (base «Cuentas») ----------
-   Columnas, en cualquier orden: Sitio, Tipo, Correo, Correo Alternativo, Username, Contra.
-   Se cifra todo aquí antes de subir; no duplica (mismo sitio, usuario y contraseña). */
-function cuCSV(t){
-  t=String(t).replace(/^﻿/,"");
-  const filas=[];let f=[],c="",q=false;
-  const cerrar=()=>{f.push(c);c="";if(f.some(x=>x.trim()))filas.push(f);f=[];};
-  for(let i=0;i<t.length;i++){
-    const ch=t[i];
-    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++;}else q=false;}else c+=ch;}
-    else if(ch==='"')q=true;
-    else if(ch===","){f.push(c);c="";}
-    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;cerrar();}
-    else c+=ch;
-  }
-  cerrar();return filas;
-}
-function cuLeerCSV(t){
-  const fl=cuCSV(t);if(fl.length<2)return null;
-  const cab=fl[0].map(cuNorm),col=(...n)=>cab.findIndex(x=>n.includes(x));
-  const iS=col("sitio","nombre","name"),iT=col("tipo","grupo"),iC=col("correo","email"),iA=col("correo alternativo"),
-    iU=col("username","usuario"),iP=col("contra","contrasena","password");
-  if(iS<0)return null;
-  const tipoDe=x=>{x=cuNorm(x);return x.startsWith("banco")?"banco":x.startsWith("user")||x.startsWith("con usuario")?"usuario":x.startsWith("otro")?"otros":"general";};
-  return fl.slice(1).map(f=>{const g=i=>i<0?"":String(f[i]==null?"":f[i]).trim().slice(0,200);
-    return {sitio:g(iS),tipo:tipoDe(g(iT)),usuario:g(iU),correo:g(iC),alt:g(iA),contra:g(iP)};}).filter(c=>c.sitio);
-}
-function cuImportar(file){
-  const fr=new FileReader();
-  fr.onerror=()=>toast("No se pudo leer el archivo");
-  fr.onload=()=>{
-    const leidas=cuLeerCSV(fr.result);
-    if(!leidas)return toast("El archivo no tiene una columna «Sitio»");
-    const llave=c=>cuNorm(c.sitio)+"|"+c.usuario+"|"+c.contra,ya=new Set(cuLista.map(llave));
-    const nuevas=leidas.filter(c=>!ya.has(llave(c))&&ya.add(llave(c)));
-    if(!nuevas.length)return toast("Esas cuentas ya están en tu bóveda");
-    const rep=leidas.length-nuevas.length;
-    confirmSheet({title:"Importar cuentas",message:`Se agregan ${nuevas.length} ${nuevas.length===1?"cuenta":"cuentas"}${rep?` (${rep} ya estaban o venían repetidas)`:""}. Se cifran con tu PIN antes de subir.`,cta:"Importar",
-      onConfirm:async()=>{
-        if(!cuLlave)return;
-        toast("Cifrando y subiendo…");
-        try{
-          const filas=[];for(const c of nuevas){c.id=nuevoId();filas.push({id:c.id,cifrado:await cuCifrar(cuDatos(c))});}
-          const r=await nube.from("cuentas").insert(filas);if(r.error)throw r.error;
-          cuLista=cuLista.concat(nuevas);toast(`${nuevas.length} cuentas importadas`);
-          if(curView==="cuentas"&&cuLlave)cuPintarLista();
-        }catch(e){console.warn("No se pudo importar:",e&&e.message||e);toast("No se pudo importar. Revisa la conexión.");}
-      }});
-  };
-  fr.readAsText(file);
 }
 
 /* ---------- Ajustes (cabecera §7: lo que no es recargar vive aquí) ---------- */
@@ -2547,7 +2609,7 @@ function abrirAjustes(){
       <input type="file" id="ajFile" accept="application/json,.json" style="display:none"></div>
     <div class="aj-bloque">
       <button class="aj-fila salir" id="ajSalir">Cerrar sesión</button></div>
-    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.2.0</p>`);
+    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.3.0</p>`);
   $("#ajTema").onclick=()=>{const c=!document.documentElement.classList.contains("light");ponerTema(c);
     $("#ajTema").firstElementChild.textContent="Tema "+(c?"claro":"oscuro");};
   $("#ajExp").onclick=exportData;
