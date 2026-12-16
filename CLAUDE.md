@@ -49,8 +49,9 @@
 - **Cómo cambia:** sal y llave nuevas; baja todas las cuentas, las descifra con la llave vieja y las cifra con la nueva. Sube las cuentas en una sola petición (entran todas o ninguna) y luego actualiza `life.boveda` (`cuGuardarBoveda`, comprueba que la fila quedó). No hay transacción entre las dos tablas (habría que crear una función SQL; se decidió no tocar Supabase).
 - **Si falla a mitad:** falla la subida de cuentas → nada cambió. Falla la bóveda (dos intentos) → se devuelven las cuentas al cifrado anterior. Si tampoco eso se puede, la bóveda nueva (sal + prueba, no es secreto) queda anotada en `localStorage` (`stick:life:cuPend:<user>`) y al abrir se prueba también: con el PIN nuevo el cambio se termina solo; con el viejo avisa «quedó a medias». **Límite conocido:** esa anotación vive solo en el dispositivo donde se hizo el cambio.
 - Caché `sticklife-v8`. Verificado en `localhost:8767` con base simulada: cambio correcto (sal y cifrados nuevos, el PIN viejo deja de abrir), PIN actual errado, cancelar, nuevo que no coincide, fallo de bóveda con deshacer, fallo de subida, y fallo doble con recuperación al entrar con el PIN nuevo; 375 px sin desborde, sin errores de consola. **No probado con su bóveda real** (requiere su PIN).
+- **Visto bueno (2026-12-16):** el Señor Stick agrupó sus cuentas y confirmó que quedó bien. El CSV exportado de Notion se borró de Descargas; la base «Cuentas» de Notion sigue allá con las contraseñas legibles (decisión suya si la borra).
 **Pendientes:**
-- Cuentas: probar copiar en iPhone.
+- Cuentas: probar copiar en iPhone y el cambio de PIN con su bóveda real.
 - Cuentas: el campo Correo importado trae la etiqueta de Notion («GMAIL»), no la dirección.
 - Probar desde el celular del Señor Stick (entrar con Google y ver los mismos datos). Si la PWA instalada muestra la versión vieja, cerrarla y abrirla de nuevo: el service worker `sticklife-v3` reemplaza la caché anterior.
 - Sesión de VIERNES: sumar `life_resumen` a `HERRAMIENTAS_PERMITIDAS` y hacer la vista (el servidor `puente` debe reiniciarse para ver la herramienta).
