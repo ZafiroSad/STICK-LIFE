@@ -38,9 +38,10 @@
 - **Importar CSV de Notion** (`cuImportar`, `cuLeerCSV`): columnas en cualquier orden, comillas y comas, sin duplicar. La carga la hace él: Claude no maneja sus contraseñas y el cifrado necesita su PIN.
 - Código: bloque «VISTA: CUENTAS» en `index.html` (prefijo `cu`), CSS en el apéndice «Cuentas». Caché `sticklife-v6`.
 - **Verificado en vivo** en `localhost:8767` con `nube.from` simulado en memoria (nada tocó Supabase): crear PIN, PIN que no coincide, PIN incorrecto, reabrir y descifrar, guardar por el editor (en la «base» solo `id` y `cifrado`, nada legible), importar CSV de 5 filas con comas y comillas (4 nuevas, 1 repetida), buscar sin perder el foco, bloqueo al salir, ficha y ojo; 375 px y 1024 px, oscuro y claro, 44 filas, sin errores de consola.
-- **No verificado:** contra Supabase real (las tablas no estaban creadas al publicar: Chrome no estaba conectado), copiar al portapapeles en iPhone, y el tiempo de PBKDF2 en su teléfono.
+- **Supabase (2026-12-16, desde su Chrome, con su visto bueno):** corrido el bloque de Cuentas de `schema.sql`. Resultado: `boveda` y `cuentas` con RLS y 4 políticas cada una; `anon` y `claude_lector` sin lectura; `authenticated` escribe. Desde la app publicada con su sesión: v5.2 cargada, `boveda` sin crear, 0 cuentas, sin sesión responde 401, y la vista muestra «Crea un PIN de 6 dígitos».
+- **No verificado:** crear el PIN y guardar con su cuenta real (el PIN lo pone él), copiar al portapapeles en iPhone, y el tiempo de PBKDF2 en su teléfono.
 **Pendientes:**
-- **Correr `supabase/schema.sql` en el editor SQL de Supabase** (crea `life.boveda` y `life.cuentas`; es idempotente). Hasta entonces Cuentas muestra «Sin conexión». Luego probar con su cuenta: crear PIN e importar el CSV de Notion.
+- Él: crear su PIN, exportar la base «Cuentas» de Notion como CSV e importarla desde la vista.
 - Cuentas: cambio de PIN (re-cifrar todo), y el campo Correo de Notion trae la etiqueta («GMAIL»), no la dirección.
 - Probar desde el celular del Señor Stick (entrar con Google y ver los mismos datos). Si la PWA instalada muestra la versión vieja, cerrarla y abrirla de nuevo: el service worker `sticklife-v3` reemplaza la caché anterior.
 - Sesión de VIERNES: sumar `life_resumen` a `HERRAMIENTAS_PERMITIDAS` y hacer la vista (el servidor `puente` debe reiniciarse para ver la herramienta).
