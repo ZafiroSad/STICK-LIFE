@@ -121,7 +121,55 @@ create policy claude_lector_select on life.habitos  for select to claude_lector 
 create policy claude_lector_select on life.marcas   for select to claude_lector using (true);
 create policy claude_lector_select on life.tanqueos for select to claude_lector using (true);
 
--- ── Verificación: debe listar 3 tablas con RLS activo y 5 políticas cada una ─────
+-- ── Cuentas (v5.2): bóveda de contraseñas ────────────────────────────────────────
+-- La app cifra cada cuenta en el dispositivo con una llave que sale del PIN del usuario; aquí
+-- solo llega texto cifrado. `boveda` guarda la sal y una prueba cifrada (para saber si el PIN es
+-- el correcto); el PIN no se guarda. Estas dos tablas NO se abren a `claude_lector`.
+create table if not exists life.boveda (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  sal     text not null check (char_length(sal) between 16 and 64),
+  vueltas integer not null check (vueltas >= 100000),
+  prueba  text not null check (char_length(prueba) between 20 and 200),
+  creado  timestamptz not null default now()
+);
+create table if not exists life.cuentas (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  cifrado     text not null check (char_length(cifrado) between 20 and 8000),
+  actualizado timestamptz not null default now()
+);
+create index if not exists cuentas_user_idx on life.cuentas (user_id);
+
+grant select, insert, update, delete on life.boveda, life.cuentas to authenticated;
+grant all on life.boveda, life.cuentas to service_role;
+alter table life.boveda  enable row level security;
+alter table life.cuentas enable row level security;
+
+drop policy if exists boveda_select on life.boveda;
+drop policy if exists boveda_insert on life.boveda;
+drop policy if exists boveda_update on life.boveda;
+drop policy if exists boveda_delete on life.boveda;
+create policy boveda_select on life.boveda for select to authenticated using (boveda.user_id = auth.uid());
+create policy boveda_insert on life.boveda for insert to authenticated with check (boveda.user_id = auth.uid());
+create policy boveda_update on life.boveda for update to authenticated
+  using (boveda.user_id = auth.uid()) with check (boveda.user_id = auth.uid());
+create policy boveda_delete on life.boveda for delete to authenticated using (boveda.user_id = auth.uid());
+
+drop policy if exists cuentas_select on life.cuentas;
+drop policy if exists cuentas_insert on life.cuentas;
+drop policy if exists cuentas_update on life.cuentas;
+drop policy if exists cuentas_delete on life.cuentas;
+create policy cuentas_select on life.cuentas for select to authenticated using (cuentas.user_id = auth.uid());
+create policy cuentas_insert on life.cuentas for insert to authenticated with check (cuentas.user_id = auth.uid());
+create policy cuentas_update on life.cuentas for update to authenticated
+  using (cuentas.user_id = auth.uid()) with check (cuentas.user_id = auth.uid());
+create policy cuentas_delete on life.cuentas for delete to authenticated using (cuentas.user_id = auth.uid());
+
+drop trigger if exists cuentas_actualizado on life.cuentas;
+create trigger cuentas_actualizado before update on life.cuentas
+  for each row execute function life.tocar_actualizado();
+
+-- ── Verificación: 5 tablas con RLS activo; 5 políticas en las tres primeras y 4 en boveda y cuentas ──
 select c.relname as tabla, c.relrowsecurity as rls,
        (select count(*) from pg_policies p where p.schemaname = 'life' and p.tablename = c.relname) as politicas
 from pg_class c join pg_namespace n on n.oid = c.relnamespace

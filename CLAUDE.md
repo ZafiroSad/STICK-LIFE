@@ -2,7 +2,7 @@
 
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
-**Versión y fecha:** v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
+**Versión y fecha:** v5.2.0 — 2026-12-16 (apartado Cuentas; ver abajo). Antes: v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
 **Dónde está cada cosa:**
 - `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build). Bloque «DATOS EN LA NUBE» = conexión, copia local y subida; bloque «Sesión» = login y arranque.
 - `vendor/supabase.js`: cliente oficial supabase-js 2.120.0 (UMD), copiado de npm. Sin CDN.
@@ -16,7 +16,7 @@
 - Un solo `index.html` sin build, servido en GitHub Pages desde `main`. Datos en Supabase (proyecto STICK SUITE, schema `life`), con copia local por usuario para abrir sin conexión.
 - Acceso solo con Google, como el resto de la familia. Hábitos desde cero; `sticklife-v1` no se migra ni se borra.
 - Solo hábitos (sin ánimo, prioridades ni módulo de gimnasio) y Gasolina.
-- Dock de 4 vistas (`Hoy · Hábitos · Gasolina · Resumen`) en celular y **riel lateral (G17)** desde 768 px, y cabecera mínima §7 (Recargar y Ajustes, sin logo ni título).
+- Dock de 5 vistas (`Hoy · Hábitos · Gasolina · Resumen · Cuentas`, desde v5.2) en celular y **riel lateral (G17)** desde 768 px, y cabecera mínima §7 (Recargar y Ajustes, sin logo ni título).
 - Visual: oscuro **v4 «Grafito con luz»** desde el 2026-12-14 (fondo `#070708` con campo y masas, tarjetas de vidrio ahumado; decisión del Señor Stick, reemplaza al «Negro puro») y claro «Campo y Vidrio»; prefijo `vd-` en el panel.
 - Rachas y porcentajes siempre derivados del log; metas de cantidad ≤ 20 suman por toque directo sin abrir hoja.
 **Hábitos cargados (2026-12-14, pedido suyo):** Creatina, Proteína, Gimnasio, Dios (cantidad, meta 3 veces) y Skincare, diarios, con los 15 días del 2026-11-30 al 2026-12-14 marcados como cumplidos. Cargados desde la app publicada en su Chrome (estado `S` + `sincronizar()`), verificados en la base: 5 hábitos, 75 marcas. Íconos y colores puestos por Claude; él iba a enviar pantallazos para ajustarlos.
@@ -29,7 +29,19 @@
 - Cambio de vista corto y sin desenfoque (`page` 0,22 s, 8 px). Bajo 900 px el vidrio se pinta opaco (sin `backdrop-filter`). `visibilitychange` pone `html.en-reposo` y las masas se detienen. `theme-color` y manifest a `#070708`; caché `sticklife-v5`.
 - **Verificado en vivo** en `localhost:8767` sin sesión (estado ficticio en memoria, `fetch` externo anulado, nada tocó Supabase; service worker y caché de prueba borrados), sin errores de consola: oscuro 1280 px (vidrio con desenfoque, 4 masas, riel 53×242 en x=16, contenido con 92 px, dock oculto); riel a las 4 vistas (`--py` 6 → 50 → 94 → 138) y Ajustes abre con fondo opaco; celular 375 px (sin riel, dock de 217 px centrado, tarjetas opacas; Hoy → Resumen: recorte `6/162` → `143/12` a los 162 ms → `162/6`, scroll 300 → 0); claro en 375 y 1280 px.
 - **No verificado:** sesión real de Google, guardar o marcar con la cuenta real, y el iPhone.
+**v5.2.0 (2026-12-16) — apartado Cuentas (bóveda de contraseñas con PIN).** Pedido suyo: «como Passwords de Apple», con sus cuentas de Notion (base «Cuentas», 44 filas: Sitio, Tipo, Correo, Correo Alternativo, Username, Contra).
+- **Quinta vista `cuentas`** en dock y riel (ícono de llave). Deroga «dock de 4 vistas».
+- **PIN de 6 dígitos** al entrar (teclado propio; en computador también por teclado físico). Primera vez: crear y repetir. Se cierra al salir de la vista, tras 1 min con la app oculta y al cerrar sesión. 5 fallos = espera de 30 s.
+- **Cifrado en el dispositivo:** PIN → PBKDF2-SHA256 (600.000 vueltas, sal de 16 bytes) → llave AES-GCM 256 no extraíble, solo en memoria. Tablas `life.boveda` (sal, vueltas, prueba cifrada) y `life.cuentas` (id + `cifrado`). A la base no sube nada legible, ni el nombre del sitio. **Sin permisos para `claude_lector`** (el puente no las ve). El PIN no se guarda: olvidado = cuentas irrecuperables. No hay cambio de PIN todavía.
+- **No pasa por `S`/`sincronizar`/copia local ni por el respaldo JSON:** lee y escribe directo, necesita conexión.
+- **Lista:** buscador (repinta solo `#cuFilas`), grupos Bancos · Con usuario · General · Otros (los tipos de Notion), botón de copiar contraseña en cada fila. **Ficha** (hoja): usuario, correo, correo alternativo y contraseña oculta con ojo, cada uno con copiar; la contraseña copiada se borra del portapapeles a los 30 s. Editor y eliminar con confirmación.
+- **Importar CSV de Notion** (`cuImportar`, `cuLeerCSV`): columnas en cualquier orden, comillas y comas, sin duplicar. La carga la hace él: Claude no maneja sus contraseñas y el cifrado necesita su PIN.
+- Código: bloque «VISTA: CUENTAS» en `index.html` (prefijo `cu`), CSS en el apéndice «Cuentas». Caché `sticklife-v6`.
+- **Verificado en vivo** en `localhost:8767` con `nube.from` simulado en memoria (nada tocó Supabase): crear PIN, PIN que no coincide, PIN incorrecto, reabrir y descifrar, guardar por el editor (en la «base» solo `id` y `cifrado`, nada legible), importar CSV de 5 filas con comas y comillas (4 nuevas, 1 repetida), buscar sin perder el foco, bloqueo al salir, ficha y ojo; 375 px y 1024 px, oscuro y claro, 44 filas, sin errores de consola.
+- **No verificado:** contra Supabase real (las tablas no estaban creadas al publicar: Chrome no estaba conectado), copiar al portapapeles en iPhone, y el tiempo de PBKDF2 en su teléfono.
 **Pendientes:**
+- **Correr `supabase/schema.sql` en el editor SQL de Supabase** (crea `life.boveda` y `life.cuentas`; es idempotente). Hasta entonces Cuentas muestra «Sin conexión». Luego probar con su cuenta: crear PIN e importar el CSV de Notion.
+- Cuentas: cambio de PIN (re-cifrar todo), y el campo Correo de Notion trae la etiqueta («GMAIL»), no la dirección.
 - Probar desde el celular del Señor Stick (entrar con Google y ver los mismos datos). Si la PWA instalada muestra la versión vieja, cerrarla y abrirla de nuevo: el service worker `sticklife-v3` reemplaza la caché anterior.
 - Sesión de VIERNES: sumar `life_resumen` a `HERRAMIENTAS_PERMITIDAS` y hacer la vista (el servidor `puente` debe reiniciarse para ver la herramienta).
 - Revisar en la app los tanqueos de Notion marcados «revisar» (2026-01-01, 2026-03-16, 2026-05-16 y vecinos).
