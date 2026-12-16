@@ -2,7 +2,7 @@
 
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
-**Versión y fecha:** v5.2.0 — 2026-12-16 (apartado Cuentas; ver abajo). Antes: v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
+**Versión y fecha:** v5.4.0 — 2026-12-16 (Cuentas: bóveda v5.2, grupos v5.3, cambio de PIN v5.4; ver abajo). Antes: v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
 **Dónde está cada cosa:**
 - `index.html`: app completa en un solo archivo (HTML + CSS + JS vanilla, sin build). Bloque «DATOS EN LA NUBE» = conexión, copia local y subida; bloque «Sesión» = login y arranque.
 - `vendor/supabase.js`: cliente oficial supabase-js 2.120.0 (UMD), copiado de npm. Sin CDN.
