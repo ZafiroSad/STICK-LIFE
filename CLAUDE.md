@@ -1004,3 +1004,5 @@ el 2026-08-01, junto a las demás apps de la familia Stick).
 - Reordenar ejercicios en el constructor.
 - Nutrición: Katch-McArdle (si conoce % grasa) y semana de descarga (deload).
 - Ampliar catálogo de ejercicios si el Señor Stick lo pide.
+
+- **Dirección `sticklife.vercel.app` sin guion (decisión del Señor Stick, 2026-12-17):** `stick-life.vercel.app` es de un tercero; se descartaron `stick-life-app` y `stick-vida`. No re-litigar.
