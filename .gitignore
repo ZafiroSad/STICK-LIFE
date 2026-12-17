@@ -11,3 +11,8 @@ desktop.ini
 
 # Temporales
 *.tmp
+
+# Vercel
+.vercel/
+
+.vercel
