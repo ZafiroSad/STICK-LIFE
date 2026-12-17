@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>STICK LIFE se mudó</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=https://sticklife.vercel.app/">
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));}
+if(window.caches){caches.keys().then(k=>k.forEach(n=>caches.delete(n)));}
+location.replace("https://sticklife.vercel.app/");
+</script>
+<style>body{background:#070708;color:#f7f8fa;font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0}a{color:#f7f8fa}</style>
+</head><body><p>STICK LIFE se mudó a <a href="https://sticklife.vercel.app/">sticklife.vercel.app</a></p></body></html>
