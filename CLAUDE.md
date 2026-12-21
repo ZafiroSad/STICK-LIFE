@@ -21,6 +21,9 @@
 - **Logo nuevo: calendario de hábitos** (`LOGO.png` y los cuatro íconos; `tools/gen-icons.ps1` ahora los saca de `LOGO.png`). Elegido por el Señor Stick el 2026-12-21; regla de la familia: silueta blanca sólida como la de BUDGETS, a la mitad del lienzo. Fuente: `Downloads/logos-stick-apps/generar.py`. **Publicado el 2026-12-21.**
 
 ## Flecha en la cabecera y login nuevo (UI SYSTEM §6 y §7, 2026-12-21)
+- **Login «Editorial» (2026-12-21, elegido por el Señor Stick entre tres propuestas; manda sobre la línea de abajo en cuanto al login):**
+  logo secundario arriba a la izquierda; abajo, «STICK» delgado y el nombre en negrita, y «Iniciar sesión». Visto en local a 375 px
+  (oscuro y claro) y en computador. **Sin publicar: falta su confirmación.** Caché del service worker: `sticklife-v11`.
 - La flecha de STICK INDUSTRIES va a la izquierda de la cabecera; los controles, a la derecha. Login de solo logo secundario, nombre y «Iniciar sesión» (sin botón de tema: sin elección guardada sigue al sistema, y `stick:tema` solo se escribe cuando él elige).
 - **Publicado el 2026-12-21** con el visto bueno del Señor Stick.
 
