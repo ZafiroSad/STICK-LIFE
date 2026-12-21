@@ -1,5 +1,5 @@
 /* STICK LIFE — service worker (offline app shell) */
-const CACHE = 'sticklife-v12';
+const CACHE = 'sticklife-v13';
 const ASSETS = [
   './', './index.html', './manifest.json', './vendor/supabase.js',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './logo-secundario.svg'

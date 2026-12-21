@@ -901,6 +901,94 @@ html.light .cu-tecla:not(.plana),html.light .cu-escudo,html.light .cu-ini,html.l
   .cu-chip:not(.on):hover{color:var(--tinta)}
 }
 
+/* ============ Vista de iPad y computador (UI SYSTEM §5.5, v5.7.0) ============
+   El celular (<768 px) no cambia. Desde 768 px el contenido deja la columna de 520 px:
+   ancho completo con 32 px a los lados y tope de 1440 px desde 1024 px. Las cifras clave
+   van en una sola tarjeta con divisores; las listas de registros (gasolina, cuentas) son
+   tablas con encabezado; lo secundario va a la derecha (4 de 12 columnas) desde 1024 px. */
+.gs-cab,.cu-tcab,.gs-c,.cu-c,.gs-rev-t{display:none}
+.cu-sitio{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+.cu-sitio .gs-valor,.cu-sitio .gs-meta{display:block}
+span.cu-ico{display:none}
+@media (min-width:768px){
+  .top-inner,main{max-width:none;padding-left:32px;padding-right:32px}
+  /* Franja de cifras: una tarjeta, divisores, la primera cifra más grande */
+  .stat-grid{grid-template-columns:1.4fr 1fr 1fr 1fr;gap:0;background:var(--v-fondo);backdrop-filter:var(--v-blur);-webkit-backdrop-filter:var(--v-blur);
+    border:1px solid var(--v-borde);border-radius:var(--v-radio);box-shadow:var(--v-filo),var(--v-sombra);overflow:hidden}
+  .stat-grid>.stat,html.light .stat-grid>.stat{background:none;border:none;border-left:1px solid var(--linea);border-radius:0;padding:20px 22px}
+  .stat-grid>.stat:first-child{border-left:none}
+  .stat-grid>.stat:first-child .sv{font-size:36px}
+  /* Dos bloques: principal y lateral */
+  .lf-dos{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
+  .lf-dos>.section-gap,.lf-dos>div>.section-gap{margin-top:0}
+  .lf-dos>.lf-principal{order:-1}
+  /* Hoy: anillo arriba y hábitos en dos columnas */
+  .vd-hoy{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+  .vd-hoy>.section-gap{margin-top:0}
+  .vd-hoy-filas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .vd-hoy-filas .vd-row{margin-bottom:0}
+  .vd-hoy-filas>p{grid-column:1/-1}
+  /* Hábitos */
+  .vd-seg{max-width:360px}
+  .vd-rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .vd-rejilla>.card{margin-bottom:0!important}
+  .vd-rejilla.anio{grid-template-columns:minmax(0,1fr)}
+  /* Semana como tabla: nombre a la izquierda, siete días de ancho fijo a la derecha */
+  .vd-semana .vd-days,.vd-semana .vd-foot{grid-template-columns:minmax(0,1fr) repeat(7,52px);gap:8px}
+  .vd-semana .vd-days::before,.vd-semana .vd-foot::before{content:""}
+  .vd-semana .vd-wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+  .vd-wrow .vd-whead{margin-bottom:0}
+  .vd-semana .vd-cells{grid-template-columns:repeat(7,52px);gap:8px}
+  .vd-semana .vd-cells .vd-cell{aspect-ratio:auto;height:40px;max-height:none}
+  .vd-mgrid .vd-cell{max-height:44px}
+  /* Gasolina: registros en tabla por mes */
+  .gs-lista{background:var(--v-fondo);border:1px solid var(--v-borde);border-radius:var(--v-radio);overflow:hidden;box-shadow:var(--v-filo),var(--v-sombra)}
+  .gs-cab,.gs-lista .gs-row{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr)) 18px;gap:12px;align-items:center;padding:12px 20px}
+  .gs-cab span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--zinc-500);text-align:right}
+  .gs-cab span:first-child{text-align:left}
+  .gs-lista .gs-row{border:none;border-top:1px solid var(--linea);border-radius:0;margin:0;background:none}
+  .gs-lista .gs-row:active{transform:none}
+  .gs-lista .gs-dia{text-align:left;display:flex;align-items:baseline;gap:5px;width:auto}
+  .gs-lista .gs-dia b{display:inline;font-size:15px}
+  .gs-lista .gs-cuerpo{text-align:right}
+  .gs-lista .gs-meta{display:none}
+  .gs-lista .gs-c{display:block;text-align:right;font-size:13px;font-weight:700;color:var(--zinc-300);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gs-rev-t{display:inline;font-size:10px;margin-right:8px;text-transform:uppercase;letter-spacing:.08em}
+  /* Cuentas: cada grupo es una tabla */
+  #v-cuentas .field{max-width:420px}
+  .cu-chips{margin:12px 0 0;padding:0;flex-wrap:wrap;overflow:visible}
+  #v-cuentas .aj-bloque{max-width:560px}
+  .vd-empty{max-width:560px}
+  .cu-grupo{background:var(--v-fondo);border:1px solid var(--v-borde);border-radius:var(--v-radio);overflow:hidden;box-shadow:var(--v-filo),var(--v-sombra)}
+  .cu-tcab{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) 40px;gap:12px;padding:12px 10px 12px 20px}
+  .cu-tcab span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--zinc-500)}
+  .cu-grupo .cu-row,html:not(.light) .cu-grupo .cu-row{border:none;border-top:1px solid var(--linea);border-radius:0;margin:0;background:none;padding-right:10px}
+  .cu-grupo .cu-abrir{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:12px;padding:10px 12px 10px 20px}
+  .cu-grupo .cu-abrir:active{transform:none}
+  .cu-grupo .gs-meta{display:none}
+  .cu-grupo .cu-c{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--zinc-400)}
+  .cu-grupo span.cu-ico{display:block}
+}
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+  .gs-lista .gs-row:hover,.cu-grupo .cu-row:hover{background:rgba(128,128,128,.07)}
+}
+@media (min-width:1024px){
+  .top-inner,main{max-width:1440px}
+  .lf-dos{grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+  .lf-dos>.lf-principal{grid-column:1/9;grid-row:1}
+  .lf-dos>.lf-lateral{grid-column:9/13;grid-row:1}
+  .vd-hoy{grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+  .vd-hoy>.vd-hero{grid-column:9/13;grid-row:1}
+  .vd-hoy>.section-gap{grid-column:1/9;grid-row:1}
+  .vd-rejilla.anio{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1280px){
+  .vd-rejilla:not(.anio){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vd-semana .vd-cells,.vd-semana .vd-days,.vd-semana .vd-foot{gap:10px}
+  .vd-semana .vd-cells{grid-template-columns:repeat(7,60px)}
+  .vd-semana .vd-days,.vd-semana .vd-foot{grid-template-columns:minmax(0,1fr) repeat(7,60px)}
+}
+
 </style>
 </head>
 <body data-p="carga">
@@ -1465,12 +1553,12 @@ function renderInicio(){
     <div class="h1" style="margin-top:2px">${vdSaludo()}</div></div>`;
   {
     const lista=vdLista(hoy),n=lista.filter(x=>vdHecho(x,hoy)).length;
-    h+=`<div class="card vd-hero">${vdAnillo(lista.length?n/lista.length:0)}
+    h+=`<div class="vd-hoy"><div class="card vd-hero">${vdAnillo(lista.length?n/lista.length:0)}
       <div style="min-width:0"><div class="h3" id="vdHeroT">${vdHeroTxt(n,lista.length)}</div>
       <div class="sub" id="vdHeroS" style="font-size:12px;margin-top:3px">${vdHeroSub()}</div></div></div>`;
     h+=`<div class="section-gap"><div class="card-head" style="margin-bottom:10px"><div class="label">Hábitos de hoy</div>
       <div class="acts">${vdPropios()?`<button class="btn-secondary vd-mini" data-gestion="1">Editar</button>`:""}<button class="btn-secondary vd-mini" data-nuevo="1">+ Nuevo</button></div></div>
-      <div class="list-stagger">${lista.map(x=>vdFila(x,hoy)).join("")||`<p class="sub">Hoy no toca ninguno de tus hábitos.</p>`}</div></div>`;
+      <div class="list-stagger vd-hoy-filas">${lista.map(x=>vdFila(x,hoy)).join("")||`<p class="sub">Hoy no toca ninguno de tus hábitos.</p>`}</div></div></div>`;
     if(!vdPropios())h+=vdVacio();
   }
   $("#v-inicio").innerHTML=h;
@@ -1763,7 +1851,7 @@ function vdVistaSemana(hs){
   return `<div class="vd-nav"><button class="icon-btn" data-sem="-1" aria-label="Semana anterior">${VD_IZQ}</button>
       <div class="t">${act?"Esta semana":fechaCorta(lun)+" – "+fechaCorta(addDaysIso(lun,6))}</div>
       <button class="icon-btn" data-sem="1"${act?" disabled":""} aria-label="Semana siguiente">${VD_DER}</button></div>
-    <div class="card" style="padding:14px 16px"><div class="vd-days">${dias}</div>${filas}<div class="vd-foot">${pie}</div></div>
+    <div class="card vd-semana" style="padding:14px 16px"><div class="vd-days">${dias}</div>${filas}<div class="vd-foot">${pie}</div></div>
     <p class="sub" style="font-size:11px;margin-top:10px">Toca un cuadro para marcar o corregir ese día. Borde rosa: tocaba y quedó sin marcar. Punteado: ese día no toca.</p>`;
 }
 function vdVistaMes(hs){
@@ -1784,7 +1872,7 @@ function vdVistaMes(hs){
   return `<div class="vd-nav"><button class="icon-btn" data-mes="-1" aria-label="Mes anterior">${VD_IZQ}</button>
       <div class="t">${MESES_LARGO[ym.m]} ${ym.y}</div>
       <button class="icon-btn" data-mes="1"${act?" disabled":""} aria-label="Mes siguiente">${VD_DER}</button></div>
-    <div class="list-stagger">${cards}</div>`;
+    <div class="list-stagger vd-rejilla">${cards}</div>`;
 }
 /* ---------- Año por hábito: «no rompas la cadena» ----------
    Metas de racha escalonadas: la siguiente siempre está cerca (7 → 14 → 30…), que es lo que hace
@@ -1825,7 +1913,7 @@ function vdTarjetaAnio(h,y){
 function vdVistaAnio(hs){
   const y=vdAnioH||+todayKey().slice(0,4);
   return `<div class="vd-nav"><div class="t" style="text-align:left">Año ${y}</div>${vdNavAnio(y,"data-anioh")}</div>
-    <div class="list-stagger">${hs.map(h=>vdTarjetaAnio(h,y)).join("")}</div>
+    <div class="list-stagger vd-rejilla anio">${hs.map(h=>vdTarjetaAnio(h,y)).join("")}</div>
     <p class="sub" style="font-size:11px;margin-top:4px">Cada fila es un mes y cada cuadro un día. Lleno: cumplido · tenue: a medias · gris: tocaba y quedó sin marcar · contorno: no tocaba · apagado: antes de crear el hábito. Toca un cuadro para ver el día.</p>`;
 }
 function renderHabitos(){
@@ -1918,14 +2006,14 @@ function renderResumen(){
       <div class="stat"><div class="sv">${best?best.r.n+`<small>${best.r.u}</small>`:"0"}</div><div class="sl">${best?"Racha · "+escH(best.x.name):"Mejor racha activa"}</div></div>
       <div class="stat"><div class="sv">${p30==null?"–":Math.round(p30*100)+"<small>%</small>"}</div><div class="sl">Constancia 30 días</div></div>
     </div>`;
-  h+=vdPixeles();
+  h+=`<div class="lf-dos"><div class="lf-principal">${vdPixeles()}</div>`;
   // Constancia de cada hábito en los últimos 30 días, de mayor a menor
   const a30=addDaysIso(hoy,-29);
   const rk=hs.map(x=>({x,p:vdPct(x,a30,hoy)})).filter(r=>r.p!=null).sort((a,b)=>b.p-a.p);
-  h+=`<div class="card section-gap" style="padding:16px"><div class="h3" style="font-size:14px;margin-bottom:6px">Constancia · últimos 30 días</div>
+  h+=`<div class="card section-gap lf-lateral" style="padding:16px"><div class="h3" style="font-size:14px;margin-bottom:6px">Constancia · últimos 30 días</div>
     ${rk.length?rk.map(r=>`<div class="vd-rank" style="--hc:var(--c-${r.x.color})"><div class="nm">${escH(r.x.name)}</div>
       <div class="br"><i style="width:${Math.round(r.p*100)}%"></i></div><div class="pc">${Math.round(r.p*100)}%</div></div>`).join("")
-      :`<p class="sub" style="font-size:12px">Aparece en cuanto tus hábitos tengan al menos un día registrado.</p>`}</div>`;
+      :`<p class="sub" style="font-size:12px">Aparece en cuanto tus hábitos tengan al menos un día registrado.</p>`}</div></div>`;
   $("#v-resumen").innerHTML=h;
   $("#v-resumen").onclick=e=>{
     const t=e.target.closest("[data-anio],[data-px]");if(!t||t.disabled)return;
@@ -2150,7 +2238,7 @@ function gasProximoHTML(){
   const p=gasProximo();if(!p)return "";
   const cuando=p.falta>1?`En unos ${p.falta} días`:p.falta===1?"Mañana":p.falta===0?"Hoy":"Ya debería tocar";
   const dif=p.dif==null?"":Math.abs(p.dif)<3?"igual que lo normal":`${Math.abs(p.dif)}% ${p.dif>0?"más caro":"más barato"} que lo normal`;
-  return `<div class="card section-gap" style="padding:16px"><div class="card-head"><div class="h3" style="font-size:14px">Próximo tanqueo</div>
+  return `<div class="card section-gap lf-lateral" style="padding:16px"><div class="card-head"><div class="h3" style="font-size:14px">Próximo tanqueo</div>
       <span class="label-mono">${fechaCorta(p.fecha)}</span></div>
     <div class="gs-prox">${cuando}</div>
     <div class="gs-resumen" style="margin-top:12px">
@@ -2184,24 +2272,27 @@ function renderGasolina(){
     <div class="stat"><div class="sv">${fmtCOP(st.promMes)}</div><div class="sl">Promedio al mes</div></div>
     <div class="stat"><div class="sv">${st.cadaDias==null?"–":Math.round(st.cadaDias)}<small>días</small></div><div class="sl">Entre tanqueos · ${fmtKm(Math.round(st.kmMes))} km/mes</div></div>
   </div>
-  ${gasProximoHTML()}
-  <div class="card section-gap" style="padding:16px"><div class="card-head"><div class="h3" style="font-size:14px">Gasto por mes</div>
-    <span class="label-mono" id="gsMesTxt">Últimos 12 meses</span></div>${gasBarras()}</div>`;
+  <div class="lf-dos">${gasProximoHTML()}
+  <div class="card section-gap lf-principal" style="padding:16px"><div class="card-head"><div class="h3" style="font-size:14px">Gasto por mes</div>
+    <span class="label-mono" id="gsMesTxt">Últimos 12 meses</span></div>${gasBarras()}</div></div>`;
   // Registros, del más reciente al más viejo, agrupados por mes
   const grupos={};
   o.forEach((r,i)=>{const k=r.fecha.slice(0,7);(grupos[k]=grupos[k]||[]).push({r,prev:o[i-1]});});
   h+=`<div class="section-gap">`;
   Object.keys(grupos).sort().reverse().forEach(k=>{
     const g=grupos[k],tot=g.reduce((s,x)=>s+x.r.valor,0);
-    h+=`<div class="card-head" style="margin:18px 0 8px"><div class="label">${MESES_LARGO[+k.slice(5)-1]} ${k.slice(0,4)}</div><span class="label-mono">${fmtCOP(tot)}</span></div>`;
+    h+=`<div class="card-head" style="margin:18px 0 8px"><div class="label">${MESES_LARGO[+k.slice(5)-1]} ${k.slice(0,4)}</div><span class="label-mono">${fmtCOP(tot)}</span></div>
+      <div class="gs-lista"><div class="gs-cab" aria-hidden="true"><span>Fecha</span><span>Monto</span><span>Trip</span><span>Kilometraje</span><span>Costo por km</span><span></span></div>`;
     g.slice().reverse().forEach(({r,prev})=>{
       const rev=gasRevisar(r,prev);
       h+=`<button class="gs-row" data-gid="${r.id}">
         <div class="gs-dia"><b>${+r.fecha.slice(8)}</b><span>${MESES[+r.fecha.slice(5,7)-1]}</span></div>
-        <div class="gs-cuerpo"><div class="gs-valor">${fmtCOP(r.valor)}</div>
+        <div class="gs-cuerpo"><div class="gs-valor">${rev?`<span class="gs-rev gs-rev-t">revisar</span>`:""}${fmtCOP(r.valor)}</div>
           <div class="gs-meta">Trip ${fmtKm(r.trip)} · ${fmtKm(r.km)} km${rev?` · <span class="gs-rev">revisar</span>`:""}</div></div>
+        <span class="gs-c">${r.trip?fmtKm(r.trip)+" km":"–"}</span><span class="gs-c">${r.km?fmtKm(r.km):"–"}</span><span class="gs-c">${r.trip>0?fmtCOP(r.valor/r.trip):"–"}</span>
         ${IC.chevron}</button>`;
     });
+    h+=`</div>`;
   });
   h+=`</div>`;
   $("#v-gasolina").innerHTML=h;
@@ -2629,13 +2720,16 @@ function cuFilasHTML(){
   cuGrupos().forEach(([g])=>{
     const gr=ls.filter(c=>cuGrupoDe(c)===g);if(!gr.length)return;
     const col=cuColor(g);
-    h+=`<div class="card-head" style="margin:18px 0 8px"><div class="label">${escH(g)}</div><span class="label-mono">${gr.length}</span></div>`;
+    h+=`<div class="card-head" style="margin:18px 0 8px"><div class="label">${escH(g)}</div><span class="label-mono">${gr.length}</span></div>
+      <div class="cu-grupo"><div class="cu-tcab" aria-hidden="true"><span>Sitio</span><span>Usuario</span><span>Correo</span><span></span></div>`;
     gr.forEach(c=>{
       h+=`<div class="cu-row"><button class="cu-abrir" data-cid="${c.id}">
-          <div class="cu-ini" style="color:var(--${col})">${escH((String(c.sitio).trim()[0]||"?").toUpperCase())}</div>
-          <div class="gs-cuerpo"><div class="gs-valor">${escH(c.sitio)}</div><div class="gs-meta">${escH(c.usuario||c.correo||c.alt||"Sin usuario")}</div></div></button>
-        ${c.contra?`<button class="cu-ico" data-ccop="${c.id}" aria-label="Copiar contraseña de ${escH(c.sitio)}" title="Copiar contraseña">${IC.copiar}</button>`:""}</div>`;
+          <span class="cu-sitio"><span class="cu-ini" style="color:var(--${col})">${escH((String(c.sitio).trim()[0]||"?").toUpperCase())}</span>
+          <span class="gs-cuerpo"><span class="gs-valor">${escH(c.sitio)}</span><span class="gs-meta">${escH(c.usuario||c.correo||c.alt||"Sin usuario")}</span></span></span>
+          <span class="cu-c">${escH(c.usuario||"–")}</span><span class="cu-c">${escH(c.correo||c.alt||"–")}</span></button>
+        ${c.contra?`<button class="cu-ico" data-ccop="${c.id}" aria-label="Copiar contraseña de ${escH(c.sitio)}" title="Copiar contraseña">${IC.copiar}</button>`:`<span class="cu-ico" aria-hidden="true"></span>`}</div>`;
     });
+    h+=`</div>`;
   });
   return h;
 }
@@ -2821,7 +2915,7 @@ function abrirAjustes(){
       <input type="file" id="ajFile" accept="application/json,.json" style="display:none"></div>
     <div class="aj-bloque">
       <button class="aj-fila salir" id="ajSalir">Cerrar sesión</button></div>
-    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.6.0</p>`);
+    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.7.0</p>`);
   $("#ajTema").onclick=()=>{const c=!document.documentElement.classList.contains("light");ponerTema(c);
     $("#ajTema").firstElementChild.textContent="Tema "+(c?"claro":"oscuro");};
   $("#ajExp").onclick=exportData;

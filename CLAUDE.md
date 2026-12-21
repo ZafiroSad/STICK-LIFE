@@ -1,5 +1,23 @@
 # STICK LIFE (antes STICK FIT) — Bitácora del proyecto
 
+## v5.7.0 — vista de iPad y computador (UI SYSTEM §5.5, 2026-12-21) — local, sin publicar
+Caché del service worker: `sticklife-v13`. Todo en `index.html`, en el bloque CSS «Vista de iPad y computador» al final del `<style>`. El celular (<768 px) no cambia.
+- **Ancho:** desde 768 px el contenido deja la columna de 520 px. Ocupa todo el ancho con 32 px a cada lado, y desde 1024 px tiene un tope de 1440 px.
+- **Cifras clave** (`.stat-grid` de Resumen y Gasolina): una sola tarjeta con divisores; la primera cifra va más grande.
+- **Hoy:** el anillo queda arriba y los hábitos en dos columnas. Desde 1024 px los hábitos ocupan 8 de 12 columnas y el anillo las otras 4 (`.vd-hoy`, `.vd-hoy-filas`).
+- **Hábitos:**
+  - Semana (`.vd-semana`) es una tabla: nombre a la izquierda y siete días de ancho fijo (52 px, y 60 px desde 1280 px).
+  - Mes (`.vd-rejilla`) en 2 columnas, 3 desde 1280 px.
+  - Año en 2 columnas desde 1024 px.
+- **Resumen y Gasolina** (`.lf-dos`): desde 1024 px lo principal (año en píxeles o gasto por mes) va en 8 columnas y lo lateral (constancia o próximo tanqueo) en 4. Entre 768 y 1023 px van uno debajo del otro, lo principal primero.
+- **Gasolina, registros:** cada mes es una tabla (`.gs-lista`, `.gs-cab`) con Fecha, Monto, Trip, Kilometraje y Costo por km (nuevo: valor ÷ trip). La marca «revisar» va junto al monto.
+- **Cuentas:** cada grupo es una tabla (`.cu-grupo`, `.cu-tcab`) con Sitio, Usuario, Correo y el botón de copiar. Buscador de 420 px; chips en varias líneas.
+- Estados vacíos con un tope de 560 px.
+- **Verificado en local** (`localhost:8767`, datos ficticios en memoria, sin tocar Supabase):
+  - Medido en 375, 768, 820, 1024, 1180, 1440 y 1920 px, sin desborde horizontal; encabezados y columnas de las tablas alineados.
+  - Capturas con Edge sin ventana, en oscuro y en claro; sin errores de consola.
+- **Falta:** verlo en el iPad real.
+
 ## Fondo grafito STICK (UI SYSTEM v6, 2026-12-20) — manda sobre lo anterior
 - **Regla del Señor Stick:** `#1E1F1F`, el fondo del logo de STICK INDUSTRIES, es el fondo de la app en oscuro **y el de su
   ícono**. Claro: `#F4F4F2`. Tarjetas de vidrio neutro con radio 14 px, en los dos modos. Sin luces ni masas en el fondo.
