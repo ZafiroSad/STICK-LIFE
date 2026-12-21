@@ -24,7 +24,7 @@
 <!-- Cliente oficial de Supabase (supabase-js 2.120.0), copiado en la carpeta: sin CDN de terceros -->
 <script src="./vendor/supabase.js"></script>
 <!-- Anti-destello: aplica el tema ANTES del primer pintado (STICK_UI_SYSTEM.md 10) -->
-<script>try{if(localStorage.getItem('stick:tema')==='claro')document.documentElement.classList.add('light')}catch(e){}</script>
+<script>try{var t=localStorage.getItem('stick:tema');if(t==='claro'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}</script>
 <style>
 /* ============================================================
    STICK LIFE — sistema visual STICK v4 (oscuro «Grafito con luz» · claro «Campo y Vidrio») en CSS puro
@@ -510,25 +510,22 @@ body[data-p="login"] #login{display:flex}
 body:not([data-p="app"]) #app,body:not([data-p="app"]) #dock{display:none}
 .sr-solo{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #carga{color:var(--tinta)}
-/* Inicio de sesión — STICK_UI_SYSTEM.md §6: ícono → título → tarjeta, un solo botón de tinta */
-#login{position:relative;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;
-  padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px)}
-.lg-tema{position:absolute;top:calc(env(safe-area-inset-top) + 20px);right:20px}
-.lg-caja{width:100%;max-width:384px;display:flex;flex-direction:column;align-items:center;
-  animation:lg-entra .5s var(--ease) both}
+/* Inicio de sesión — STICK_UI_SYSTEM.md §6: logo secundario, nombre y botón. Nada más. */
+#login{position:relative;min-height:100vh;min-height:100dvh;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top) + 28px) 20px env(safe-area-inset-bottom)}
+.logo-marca{width:190px;aspect-ratio:9120/1090;flex:none;background:var(--tinta);
+  -webkit-mask:url(./logo-secundario.svg) center/contain no-repeat;mask:url(./logo-secundario.svg) center/contain no-repeat}
+.lg-caja{flex:1;width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;
+  padding-bottom:8dvh;animation:lg-entra .5s var(--ease) both}
 @keyframes lg-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lg-caja{animation:none}}
-.lg-icono{width:64px;height:64px;border-radius:20px;overflow:hidden;border:1px solid var(--linea)}
-.lg-icono img{display:block;width:100%;height:100%;object-fit:cover}
-.lg-titulo{margin:20px 0 0;font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--tinta)}
-.lg-tarjeta{margin-top:36px;width:100%;padding:32px 28px;text-align:center}
-.lg-lema{margin:0 0 24px;font-size:14px;line-height:1.5;color:var(--zinc-400)}
-.lg-error{margin-bottom:24px;border-radius:18px;border:1px solid rgba(251,113,133,.30);background:rgba(251,113,133,.10);
-  padding:12px 16px;font-size:12px;line-height:1.45;color:var(--rose);text-align:left}
+.lg-titulo{margin:0;font-size:30px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--tinta)}
+.lg-google{width:100%;padding:15px 22px;font-size:14px}
+.lg-error{margin:0;font-size:12px;line-height:1.5;color:var(--rose);text-align:center}
 .lg-error[hidden]{display:none}
-.lg-error span:first-child{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.16em;margin-bottom:3px;opacity:.85}
-.lg-google{width:100%;padding:15px 22px;font-size:13px}
-.lg-pie{margin:20px 0 0;font-size:10px;letter-spacing:.04em;color:var(--zinc-600)}
+/* Cabecera §7: la flecha de la marca a la izquierda, los dos controles a la derecha */
+.flecha{width:58px;height:20px;flex:none;color:var(--tinta)}
+.top-der{display:flex;align-items:center;gap:14px}
 /* Cuenta en Ajustes (§11: la identidad va primero, cerrar sesión al final) */
 .aj-cuenta{display:flex;align-items:center;gap:12px;margin-top:12px}
 /* Avatar (§7 y §11): foto real de Google si existe; si no, círculo de iniciales con gradiente. */
@@ -802,8 +799,42 @@ html:not(.light) .card .stat,html:not(.light) .card .vd-row{background:var(--v-f
 html:not(.light) .gs-row{border-color:transparent}
 .vd-mini.btn-primary{padding:9px 14px;font-size:12px}
 
+.gs-prox{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--tinta);margin-top:10px}
+.gs-resumen small{display:block;font-size:11px;color:var(--zinc-500);margin-top:2px}
+/* Hoja a pantalla completa (v5.5) */
+.overlay.completa{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:stretch;
+  top:var(--arriba,0px);bottom:auto;height:var(--alto,100%)}
+.overlay.completa .sheet,html:not(.light) .overlay.completa .sheet{background:none;border:none;border-radius:0;box-shadow:none;
+  max-width:560px;max-height:none;height:100%;display:flex;flex-direction:column;
+  padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}
+.overlay.completa .close-x{width:44px;height:44px;font-size:22px}
+.gs-centro{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:14px 0}
+.gs-centro.arriba{justify-content:flex-start}
+.gs-ayuda{text-align:center;font-size:15px;margin:0 0 20px}
+.overlay.completa .gs-input input{font-size:52px !important}
+.overlay.completa .gs-input span{font-size:16px}
+.overlay.completa .gs-resumen span{font-size:15px}
+.overlay.completa .gs-resumen b{font-size:20px}
+.overlay.completa .gs-resumen>div{padding:16px 0}
+.gs-montos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.gs-monto{height:60px;border-radius:var(--v-radio);border:1px solid var(--v-borde);background:var(--v-fondo-2);color:var(--tinta);
+  font:inherit;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;transition:transform var(--t-toque) var(--ease)}
+.gs-monto:active{transform:scale(.96)}
+.gs-monto.sel{border-color:var(--tinta)}
+.gs-pie{display:flex;gap:10px;flex:none}
+.gs-pie button{min-height:60px;font-size:15px;letter-spacing:.04em;padding:0 14px}
+/* Ordenar hábitos arrastrando (v5.5) */
+.vd-asa{width:40px;height:44px;margin:-6px -4px -6px -10px;flex:none;display:grid;place-items:center;background:none;border:none;
+  color:var(--zinc-500);cursor:grab;touch-action:none}
+.vd-asa svg{width:20px;height:20px}
+#vdOrden .vd-row{transition:transform .2s var(--ease)}
+#vdOrden .vd-row.moviendo{position:relative;z-index:2;transition:none;border-color:var(--linea-fuerte);
+  background:var(--zinc-800);box-shadow:0 14px 34px -12px rgba(0,0,0,.6)}
+#vdOrden .moviendo .vd-asa{cursor:grabbing;color:var(--tinta)}
+html.light #vdOrden .vd-row.moviendo{background:#fff}
+
 /* ── Cuentas (v5.2): candado con PIN, lista y ficha ── */
-.cu-candado{max-width:360px;margin:0 auto;text-align:center;padding:28px 18px 26px}
+.cu-candado{max-width:360px;margin:0 auto;text-align:center;padding:20px 0 26px}
 .cu-escudo{width:56px;height:56px;border-radius:999px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
   background:var(--v-fondo-2);color:var(--tinta)}
 .cu-candado .sub{min-height:20px;margin-top:4px}
@@ -879,33 +910,26 @@ html.light .cu-tecla:not(.plana),html.light .cu-escudo,html.light .cu-ini,html.l
 
 <!-- ══════════════ INICIO DE SESIÓN (§6: ícono → título → tarjeta; solo Google) ══════════════ -->
 <div id="login">
-  <button class="btn-tema lg-tema" id="btnTemaLogin" aria-label="Cambiar tema">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-  </button>
+  <div class="logo-marca" role="img" aria-label="STICK INDUSTRIES"></div>
   <div class="lg-caja">
-    <div class="lg-icono"><img src="./icon-192.png" alt="STICK LIFE" width="64" height="64"></div>
     <h1 class="lg-titulo">STICK LIFE</h1>
-    <div class="card lg-tarjeta">
-      <p class="lg-lema">Sus hábitos y su carro, siempre a la mano.</p>
-      <div class="lg-error" id="loginError" hidden><span>Error</span><span id="loginErrorMsg"></span></div>
-      <button class="btn-primary lg-google" id="btnGoogle">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>
-        <span id="btnGoogleTxt">Entrar con Google</span>
-      </button>
-      <p class="lg-pie">Acceso exclusivo — solo cuentas autorizadas</p>
-    </div>
+    <button class="btn-primary lg-google" id="btnGoogle">Iniciar sesión</button>
+    <p class="lg-error" id="loginError" role="alert" hidden></p>
   </div>
 </div>
 
 <!-- ══════════════ APP ══════════════ -->
 <div id="app">
-  <!-- Cabecera §7 del STICK UI SYSTEM: dos controles y nada más (sin logo ni nombre, v4.0) -->
+  <!-- Cabecera §7 del STICK UI SYSTEM: la flecha y dos controles, nada más -->
   <header class="top">
     <div class="top-inner">
-      <button class="btn-tema" id="btnRecargar" aria-label="Recargar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
-      </button>
-      <button class="hd-avatar" id="btnAjustes" aria-label="Ajustes y perfil"></button>
+      <svg class="flecha" viewBox="0 0 1600 542" role="img" aria-label="STICK INDUSTRIES" fill="currentColor"><path d="M0 69.4C320 1.6 672 0 992 0L1600 0L878.2 541.8L1412.8 70L0 70Z"/></svg>
+      <div class="top-der">
+        <button class="btn-tema" id="btnRecargar" aria-label="Recargar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button class="hd-avatar" id="btnAjustes" aria-label="Ajustes y perfil"></button>
+      </div>
     </div>
   </header>
 
@@ -1432,7 +1456,7 @@ function renderInicio(){
       <div style="min-width:0"><div class="h3" id="vdHeroT">${vdHeroTxt(n,lista.length)}</div>
       <div class="sub" id="vdHeroS" style="font-size:12px;margin-top:3px">${vdHeroSub()}</div></div></div>`;
     h+=`<div class="section-gap"><div class="card-head" style="margin-bottom:10px"><div class="label">Hábitos de hoy</div>
-      <div class="acts"><button class="btn-secondary vd-mini" data-nuevo="1">+ Nuevo</button></div></div>
+      <div class="acts">${vdPropios()?`<button class="btn-secondary vd-mini" data-gestion="1">Editar</button>`:""}<button class="btn-secondary vd-mini" data-nuevo="1">+ Nuevo</button></div></div>
       <div class="list-stagger">${lista.map(x=>vdFila(x,hoy)).join("")||`<p class="sub">Hoy no toca ninguno de tus hábitos.</p>`}</div></div>`;
     if(!vdPropios())h+=vdVacio();
   }
@@ -1442,8 +1466,9 @@ function renderInicio(){
 function bindInicio(){
   const v=$("#v-inicio"),hoy=todayKey();
   v.onclick=e=>{
-    const t=e.target.closest("[data-marcar],[data-sumar],[data-cant],[data-editar],[data-idea],[data-nuevo]");
+    const t=e.target.closest("[data-marcar],[data-sumar],[data-cant],[data-editar],[data-idea],[data-nuevo],[data-gestion]");
     if(!t)return;
+    if(t.dataset.gestion)return vdHojaGestion();
     if(t.dataset.sumar){if(vdLargoHecho){vdLargoHecho=false;return;}return vdSumar(t.dataset.sumar,hoy);}
     if(t.dataset.marcar)return vdAlternar(t.dataset.marcar,hoy);
     if(t.dataset.cant)return vdHojaCantidad(t.dataset.cant,hoy);
@@ -1521,10 +1546,8 @@ function vdHojaHabito(id){
   dr.freq=Object.assign({type:"daily",days:[0,1,2,3,4],times:3},dr.freq);
   if(!dr.freq.days||!dr.freq.days.length)dr.freq.days=[0,1,2,3,4];
   if(!dr.target)dr.target=8;
-  const ideas=orig?"":`<span class="vd-lbl" style="margin-top:10px">Ideas de un toque</span>
-    <div class="fchips" style="margin:0">${VD_IDEAS.map((x,i)=>`<button class="fchip" data-vi="${i}">${x.name}</button>`).join("")}</div>`;
   openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">${orig?"Editar hábito":"Nuevo hábito"}</div>
-    <button class="close-x" data-close>×</button></div>${ideas}<div id="vhCuerpo"></div>`);
+    <button class="close-x" data-close>×</button></div><div id="vhCuerpo"></div>`);
   function pintar(){
     const f=dr.freq;
     let extraTipo=dr.kind==="count"?`<div class="row2" style="margin-top:12px">
@@ -1550,7 +1573,6 @@ function vdHojaHabito(id){
       ${extraFq}
       <button class="btn-primary" id="vhOk" style="width:100%;margin-top:24px">${orig?"Guardar cambios":"Crear hábito"}</button>
       ${orig?`<div style="display:flex;gap:8px;margin-top:10px">
-        <button class="btn-secondary" style="flex:1" id="vhSubir">Subir</button>
         <button class="btn-secondary" style="flex:1" id="vhArch">${orig.archived?"Restaurar":"Archivar"}</button>
         <button class="btn-danger" style="flex:1" id="vhDel">Eliminar</button></div>`:""}`;
     $("#vhNom").oninput=e=>{dr.name=e.target.value;};
@@ -1559,10 +1581,9 @@ function vdHojaHabito(id){
   }
   pintar();
   $("#sheet").onclick=e=>{
-    const t=e.target.closest("[data-vi],[data-ico],[data-col],[data-kind],[data-fq],[data-dia],[data-veces],#vhOk,#vhSubir,#vhArch,#vhDel");
+    const t=e.target.closest("[data-ico],[data-col],[data-kind],[data-fq],[data-dia],[data-veces],#vhOk,#vhArch,#vhDel");
     if(!t)return;
     const f=dr.freq;
-    if(t.dataset.vi!==undefined){Object.assign(dr,structuredClone(VD_IDEAS[+t.dataset.vi]));dr.freq=Object.assign({days:[0,1,2,3,4],times:3},dr.freq);if(!dr.target)dr.target=8;pintar();return;}
     if(t.dataset.ico){dr.icon=t.dataset.ico;$("#vhCuerpo").querySelectorAll("[data-ico]").forEach(b=>b.classList.toggle("sel",b===t));return;}
     if(t.dataset.col){dr.color=t.dataset.col;$("#vhCuerpo").querySelectorAll("[data-col]").forEach(b=>b.classList.toggle("sel",b===t));
       $("#vhCuerpo .vd-icos").style.setProperty("--hc",`var(--c-${dr.color})`);return;}
@@ -1582,12 +1603,6 @@ function vdHojaHabito(id){
       else L.habits.push(Object.assign(limpio,{id:nuevoId(),created:todayKey(),archived:false}));
       save();closeSheet();toast(orig?"Hábito actualizado":"Hábito creado");vdRefrescar();return;
     }
-    if(t.id==="vhSubir"){
-      const i=L.habits.indexOf(orig);
-      let j=i-1;while(j>=0&&L.habits[j].archived!==orig.archived)j--;
-      if(j<0)return toast("Ya es el primero");
-      L.habits.splice(i,1);L.habits.splice(j,0,orig);save();toast("Subió un puesto");vdRefrescar();return;
-    }
     if(t.id==="vhArch"){orig.archived=!orig.archived;save();closeSheet();toast(orig.archived?"Archivado: su historial se conserva":"Restaurado");vdRefrescar();return;}
     if(t.id==="vhDel"){
       confirmSheet({title:"Eliminar hábito",message:`Se borra «${escH(orig.name)}» con todo su historial. Si solo quieres dejarlo de ver, archívalo.`,cta:"Eliminar",danger:true,onConfirm:()=>{
@@ -1601,15 +1616,18 @@ function vdHojaHabito(id){
 /* ---------- Gestionar (v4.0) ----------
    Editar y eliminar estaban escondidos tras tocar el nombre, y el Señor Stick no los encontró.
    Esta hoja los pone a la vista: una fila por hábito con sus dos botones. */
-function vdHojaGestion(){
-  const todos=vida().habits;
-  const fila=h=>`<div class="vd-row" style="--hc:var(--c-${h.color||"emerald"})"><div class="vd-ico">${icoVida(h.icon)}</div>
+function vdHojaGestion(mismoSitio){
+  const alto=mismoSitio?$("#sheet").scrollTop:0;
+  const todos=[...vdHabitos(),...vida().habits.filter(h=>h.archived)],act=vdPropios();
+  const fila=h=>`<div class="vd-row" data-oid="${h.archived?"":h.id}" style="--hc:var(--c-${h.color||"emerald"})">${h.archived||act<2?"":`<button class="vd-asa" data-asa="${h.id}" aria-label="Mover ${escH(h.name)}: arrastra, o usa las flechas arriba y abajo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>`}<div class="vd-ico">${icoVida(h.icon)}</div>
       <div class="vd-body"><div class="vd-name">${escH(h.name)}</div><div class="vd-meta">${h.archived?"Archivado · ":""}${vdFreqTxt(h)}</div></div>
       <button class="icon-btn" data-ged="${h.id}" aria-label="Editar ${escH(h.name)}">${IC.pencil}</button>
       <button class="icon-btn vd-borrar" data-gdel="${h.id}" aria-label="Eliminar ${escH(h.name)}">${IC.trash}</button></div>`;
   openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">Tus hábitos</div><button class="close-x" data-close>×</button></div>
-    <div style="margin-top:6px">${todos.map(fila).join("")||`<p class="sub">Todavía no tienes hábitos.</p>`}</div>
+    ${act>1?`<p class="sub" style="font-size:12px;margin:2px 0 12px">Arrastra las líneas de la izquierda para cambiar el orden.</p>`:""}
+    <div id="vdOrden" style="margin-top:6px">${todos.map(fila).join("")||`<p class="sub">Todavía no tienes hábitos.</p>`}</div>
     <button class="btn-primary" data-gnuevo="1" style="width:100%;margin-top:14px">Crear hábito</button>`);
+  $("#sheet").scrollTop=alto;vdArmarOrden();
   $("#sheet").onclick=e=>{
     const b=e.target.closest("[data-ged],[data-gdel],[data-gnuevo]");if(!b)return;
     if(b.dataset.ged)return vdHojaHabito(b.dataset.ged);
@@ -1620,6 +1638,49 @@ function vdHojaGestion(){
       for(const iso in V.log){delete V.log[iso][h.id];if(!Object.keys(V.log[iso]).length)delete V.log[iso];}
       save();toast("Hábito eliminado");vdRefrescar();vdHojaGestion();
     }});
+  };
+}
+/* Deja los hábitos activos en el orden de `ids`; los archivados van al final. El puesto de cada
+   uno en la lista es la columna `orden` que sube a la base. */
+function vdOrdenar(ids){
+  const L=vida(),antes=vdHabitos().map(h=>h.id).join();
+  if(ids.join()===antes)return;
+  L.habits=[...ids.map(vdBuscar).filter(Boolean),...L.habits.filter(h=>h.archived)];
+  save();vdRefrescar();
+}
+/* Arrastrar con el dedo o el ratón: la fila sigue al puntero y las demás le abren el puesto. */
+function vdArmarOrden(){
+  const caja=$("#vdOrden");if(!caja)return;
+  const filas=()=>[...caja.querySelectorAll('[data-oid]:not([data-oid=""])')];
+  caja.onpointerdown=e=>{
+    const asa=e.target.closest("[data-asa]");if(!asa||e.button)return;
+    e.preventDefault();
+    const fs=filas(),fila=asa.closest("[data-oid]"),de=fs.indexOf(fila),hoja=$("#sheet");
+    const y0=e.clientY,s0=hoja.scrollTop,tops=fs.map(f=>f.offsetTop),paso=fs.length>1?tops[1]-tops[0]:0;
+    let a=de;
+    asa.setPointerCapture(e.pointerId);fila.classList.add("moviendo");
+    const mover=ev=>{
+      const r=hoja.getBoundingClientRect();
+      if(ev.clientY>r.bottom-56)hoja.scrollTop+=8;else if(ev.clientY<r.top+56)hoja.scrollTop-=8;
+      const dy=Math.max(tops[0]-tops[de],Math.min(tops[fs.length-1]-tops[de],ev.clientY-y0+hoja.scrollTop-s0));
+      a=Math.round((tops[de]+dy-tops[0])/paso);
+      fila.style.transform=`translateY(${dy}px)`;
+      fs.forEach((f,i)=>{if(i!==de)f.style.transform=i>de&&i<=a?`translateY(${-paso}px)`:i<de&&i>=a?`translateY(${paso}px)`:"";});
+    };
+    const fin=ev=>{
+      asa.onpointermove=asa.onpointerup=asa.onpointercancel=null;
+      const ids=fs.map(f=>f.dataset.oid);
+      if(ev.type==="pointerup")ids.splice(a,0,ids.splice(de,1)[0]);
+      vdOrdenar(ids);vdHojaGestion(true);
+    };
+    asa.onpointermove=mover;asa.onpointerup=asa.onpointercancel=fin;
+  };
+  caja.onkeydown=e=>{
+    const asa=e.target.closest("[data-asa]"),d=e.key==="ArrowUp"?-1:e.key==="ArrowDown"?1:0;if(!asa||!d)return;
+    e.preventDefault();
+    const ids=filas().map(f=>f.dataset.oid),i=ids.indexOf(asa.dataset.asa),j=i+d;if(j<0||j>=ids.length)return;
+    ids.splice(j,0,ids.splice(i,1)[0]);vdOrdenar(ids);vdHojaGestion(true);
+    const n=$(`[data-asa="${asa.dataset.asa}"]`);if(n)n.focus();
   };
 }
 function vdHojaArchivados(){
@@ -1757,7 +1818,7 @@ function vdVistaAnio(hs){
 function renderHabitos(){
   const hs=vdHabitos();
   let h=`<div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">
-    <div><div class="label">Tu constancia</div><div class="h1" style="margin-top:2px">Hábitos</div></div>
+    <div><div class="h1">Hábitos</div></div>
     <div class="acts" style="display:flex;gap:8px"><button class="btn-secondary vd-mini" data-gestion="1">Editar</button>
     <button class="btn-secondary vd-mini" data-nuevo="1">+ Nuevo</button></div></div>`;
   {
@@ -1837,7 +1898,7 @@ function renderResumen(){
   let best=null;hs.forEach(x=>{const r=vdRacha(x);if(r.n>0&&(!best||r.n>best.r.n))best={x,r};});
   const p30=vdPctRango(addDaysIso(hoy,-29),hoy);
   const delta=pSem!=null&&pPas!=null?Math.round((pSem-pPas)*100):null;
-  let h=`<div class="view-head"><div class="label">La mirada larga</div><div class="h1" style="margin-top:2px">Resumen</div></div>
+  let h=`<div class="view-head"><div class="h1">Resumen</div></div>
     <div class="stat-grid list-stagger">
       <div class="stat"><div class="sv">${pSem==null?"–":Math.round(pSem*100)+"<small>%</small>"}${delta!=null?`<small style="color:var(--${delta>=0?"emerald":"rose"})" title="Contra la semana pasada">${delta>=0?"+":""}${delta}</small>`:""}</div><div class="sl">Hábitos esta semana</div></div>
       <div class="stat"><div class="sv">${perf}</div><div class="sl">Días perfectos del mes</div></div>
@@ -1962,7 +2023,14 @@ function _go(v){
 }
 
 /* ---------- Sheet helpers ---------- */
-function openSheet(html){$("#sheet").onclick=null; /* el editor de hábitos delega aquí; no debe sobrevivir a su hoja */
+/* `completa` = la hoja ocupa toda la pantalla (registro de gasolina). Su alto sigue a la parte
+   visible: en iPhone el teclado tapa la página en vez de encogerla, y los botones quedarían debajo. */
+function altoVisible(){
+  const v=window.visualViewport,o=$("#overlay");if(!v)return;
+  o.style.setProperty("--alto",v.height+"px");o.style.setProperty("--arriba",v.offsetTop+"px");
+}
+if(window.visualViewport){visualViewport.addEventListener("resize",altoVisible);visualViewport.addEventListener("scroll",altoVisible);}
+function openSheet(html,completa){$("#overlay").classList.toggle("completa",!!completa);if(completa)altoVisible();$("#sheet").onclick=null; /* el editor de hábitos delega aquí; no debe sobrevivir a su hoja */
   $("#sheet").innerHTML=html;$("#overlay").classList.add("open");
   $("#sheet").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);}
 function closeSheet(){$("#overlay").classList.remove("open");}
@@ -2029,6 +2097,30 @@ function gasStats(){
     promMes:meses?total/meses:0,kmMes:meses?o.slice(1).reduce((s,r)=>s+(+r.trip||0),0)/meses:0,
     cadaDias:o.length>1?dias/(o.length-1):null,total,n:o.length};
 }
+/* Próximo tanqueo, con los últimos 8 registros (lo reciente, no todo el año): cuánto rinde lo que
+   se echó la última vez y, al ritmo de kilómetros por día, qué día se acaba. Es una estimación. */
+function gasProximo(){
+  const u=gasOrden().slice(-8);if(u.length<4)return null;
+  let gasto=0,km=0;for(let i=1;i<u.length;i++)if(u[i].trip>0){gasto+=u[i-1].valor;km+=u[i].trip;}
+  const ult=u[u.length-1],dias=diasEntre(u[0].fecha,ult.fecha);
+  if(!(km>0&&gasto>0&&dias>0))return null;
+  const porKm=gasto/km,rinde=ult.valor/porKm,porDia=km/dias;
+  const fecha=addDaysIso(ult.fecha,Math.round(rinde/porDia)),falta=diasEntre(todayKey(),fecha);
+  const previo=u[u.length-2],ultPorKm=ult.trip>0?previo.valor/ult.trip:null;
+  return {fecha,falta,rinde,porDia,ultPorKm,dif:ultPorKm?Math.round((ultPorKm/porKm-1)*100):null,km:ult.km?ult.km+rinde:0};
+}
+function gasProximoHTML(){
+  const p=gasProximo();if(!p)return "";
+  const cuando=p.falta>1?`En unos ${p.falta} días`:p.falta===1?"Mañana":p.falta===0?"Hoy":"Ya debería tocar";
+  const dif=p.dif==null?"":Math.abs(p.dif)<3?"igual que lo normal":`${Math.abs(p.dif)}% ${p.dif>0?"más caro":"más barato"} que lo normal`;
+  return `<div class="card section-gap" style="padding:16px"><div class="card-head"><div class="h3" style="font-size:14px">Próximo tanqueo</div>
+      <span class="label-mono">${fechaCorta(p.fecha)}</span></div>
+    <div class="gs-prox">${cuando}</div>
+    <div class="gs-resumen" style="margin-top:12px">
+      ${p.km?`<div><span>Hacia el kilometraje</span><b>${fmtKm(Math.round(p.km))}</b></div>`:""}
+      <div><span>Recorres al día</span><b>${fmtKm(Math.round(p.porDia))} km</b></div>
+      ${p.ultPorKm?`<div><span>Último tanque<small>${dif}</small></span><b>${fmtCOP(p.ultPorKm)}/km</b></div>`:""}</div></div>`;
+}
 function gasBarras(){
   const n=new Date(),meses=[];
   for(let i=11;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1);meses.push(isoOf(d).slice(0,7));}
@@ -2041,7 +2133,7 @@ function gasBarras(){
 function renderGasolina(){
   const o=gasOrden(),st=gasStats();
   let h=`<div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px">
-    <div><div class="label">Tu carro</div><div class="h1" style="margin-top:2px">Gasolina</div></div>
+    <div><div class="h1">Gasolina</div></div>
     <button class="btn-primary vd-mini" data-gnuevo="1">+ Nuevo registro</button></div>`;
   if(!o.length){
     h+=`<div class="card vd-empty"><div class="h3">Aún no hay registros</div>
@@ -2055,6 +2147,7 @@ function renderGasolina(){
     <div class="stat"><div class="sv">${fmtCOP(st.promMes)}</div><div class="sl">Promedio al mes</div></div>
     <div class="stat"><div class="sv">${st.cadaDias==null?"–":Math.round(st.cadaDias)}<small>días</small></div><div class="sl">Entre tanqueos · ${fmtKm(Math.round(st.kmMes))} km/mes</div></div>
   </div>
+  ${gasProximoHTML()}
   <div class="card section-gap" style="padding:16px"><div class="card-head"><div class="h3" style="font-size:14px">Gasto por mes</div>
     <span class="label-mono" id="gsMesTxt">Últimos 12 meses</span></div>${gasBarras()}</div>`;
   // Registros, del más reciente al más viejo, agrupados por mes
@@ -2125,18 +2218,18 @@ function gasNuevo(){
         ${gasRevisar(dr,ult)?`<p class="sub gs-aviso">${gasRevisar(dr,ult)}. Revisa antes de guardar.</p>`:""}`;
     }else{
       const val=dr[p.k]||(p.k==="km"?sugeridoKm():"");
-      const chips=p.k==="valor"?`<div class="fchips" style="justify-content:center">${GAS_MONTOS.map(m=>`<button class="fchip" data-gm="${m}">${fmtCOP(m)}</button>`).join("")}</div>`
-        :p.k==="km"&&sugeridoKm()?`<p class="sub" style="text-align:center;font-size:11px;margin-top:8px">Sugerido: ${fmtKm(ult.km)} + ${fmtKm(dr.trip)} = ${fmtKm(sugeridoKm())}</p>`
-        :p.k==="trip"&&ult?`<p class="sub" style="text-align:center;font-size:11px;margin-top:8px">El último fue de ${fmtKm(ult.trip)} km</p>`:"";
-      cuerpo=`<p class="sub" style="text-align:center;margin:0 0 16px">${p.sub}</p>
+      const chips=p.k==="valor"?`<div class="gs-montos">${GAS_MONTOS.map(m=>`<button class="gs-monto${dr.valor===m?" sel":""}" data-gm="${m}">${fmtCOP(m)}</button>`).join("")}</div>`
+        :p.k==="km"&&sugeridoKm()?`<p class="sub" style="text-align:center;font-size:13px;margin-top:14px">Sugerido: ${fmtKm(ult.km)} + ${fmtKm(dr.trip)} = ${fmtKm(sugeridoKm())}</p>`
+        :p.k==="trip"&&ult?`<p class="sub" style="text-align:center;font-size:13px;margin-top:14px">El último fue de ${fmtKm(ult.trip)} km</p>`:"";
+      cuerpo=`<p class="sub gs-ayuda">${p.sub}</p>
         <div class="gs-input"><input type="text" inputmode="${p.dec?"decimal":"numeric"}" id="gsVal" autocomplete="off"
           value="${val?(p.k==="valor"?Math.round(val).toLocaleString("es-CO"):p.dec?String(val):Math.round(val).toLocaleString("es-CO")):""}" placeholder="0">
           <span>${p.u}</span></div>${chips}`;
     }
-    $("#sheet").innerHTML=`<div class="sheet-grab"></div><div class="sheet-head"><div><div class="gs-puntos">${puntos}</div>
-        <div class="h2" style="margin-top:10px">${p.t}</div></div><button class="close-x" data-close>×</button></div>
-      ${cuerpo}
-      <div style="display:flex;gap:8px;margin-top:22px">
+    $("#sheet").innerHTML=`<div class="sheet-head"><div><div class="gs-puntos">${puntos}</div>
+        <div class="h1" style="margin-top:14px">${p.t}</div></div><button class="close-x" data-close>×</button></div>
+      <div class="gs-centro">${cuerpo}</div>
+      <div class="gs-pie">
         ${i?`<button class="btn-secondary" style="flex:1" id="gsAtras">Atrás</button>`:""}
         <button class="btn-primary" style="flex:2" id="gsSig">${p.k==="ok"?"Guardar registro":"Siguiente"}</button></div>`;
     $("#sheet").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);
@@ -2162,18 +2255,18 @@ function gasNuevo(){
     if(!(dr[p.k]>0))return toast(p.k==="valor"?"Escribe el monto":p.k==="trip"?"Escribe el trip":"Escribe el kilometraje");
     i++;pintar();
   }
-  openSheet("");
+  openSheet("",true);
   pintar();
 }
 function gasEditar(id){
   const r=gasLista().find(x=>x.id===id);if(!r)return;
-  openSheet(`<div class="sheet-grab"></div><div class="sheet-head"><div class="h2">Registro del ${fechaCorta(r.fecha)}</div><button class="close-x" data-close>×</button></div>
-    <div class="field" style="margin-top:12px"><label>Fecha</label><input type="date" id="geF" value="${r.fecha}"></div>
+  openSheet(`<div class="sheet-head"><div class="h1">Registro del ${fechaCorta(r.fecha)}</div><button class="close-x" data-close>×</button></div>
+    <div class="gs-centro arriba"><div class="field"><label>Fecha</label><input type="date" id="geF" value="${r.fecha}"></div>
     <div class="field"><label>Monto (pesos)</label><input type="text" inputmode="numeric" id="geV" value="${Math.round(r.valor).toLocaleString("es-CO")}"></div>
     <div class="row2"><div class="field" style="margin:0"><label>Trip (km)</label><input type="text" inputmode="decimal" id="geT" value="${r.trip||""}"></div>
-      <div class="field" style="margin:0"><label>Kilometraje</label><input type="text" inputmode="numeric" id="geK" value="${r.km?Math.round(r.km).toLocaleString("es-CO"):""}"></div></div>
-    <button class="btn-primary" id="geOk" style="width:100%;margin-top:20px">Guardar cambios</button>
-    <button class="btn-danger" id="geDel" style="width:100%;margin-top:10px">Eliminar registro</button>`);
+      <div class="field" style="margin:0"><label>Kilometraje</label><input type="text" inputmode="numeric" id="geK" value="${r.km?Math.round(r.km).toLocaleString("es-CO"):""}"></div></div></div>
+    <div class="gs-pie"><button class="btn-danger" id="geDel" style="flex:1">Eliminar</button>
+      <button class="btn-primary" id="geOk" style="flex:2">Guardar cambios</button></div>`,true);
   $("#geV").oninput=e=>{const n=gasLimpioNum(e.target.value);e.target.value=n?n.toLocaleString("es-CO"):"";};
   $("#geK").oninput=e=>{const n=gasLimpioNum(e.target.value);e.target.value=n?n.toLocaleString("es-CO"):"";};
   $("#geOk").onclick=()=>{
@@ -2220,7 +2313,7 @@ function cuBloquear(){
   cuLlave=null;cuLista=[];cuPin="";cuPin1="";cuFase="";cuFiltro="";cuFiltroG="";cuOcupado=false;cuCambio=null;
   if(estaba){closeSheet();closeSheet2();}
 }
-const cuCabecera=acts=>`<div class="view-head cu-cab"><div><div class="label">Tu bóveda</div><div class="h1" style="margin-top:2px">Cuentas</div></div>${acts?`<div class="acts">${acts}</div>`:""}</div>`;
+const cuCabecera=acts=>`<div class="view-head cu-cab"><div><div class="h1">Cuentas</div></div>${acts?`<div class="acts">${acts}</div>`:""}</div>`;
 function renderCuentas(){
   const v=$("#v-cuentas");
   if(cuLlave)return cuPintarLista();
@@ -2263,7 +2356,7 @@ function cuPintarCandado(aviso){
     nuevo:["PIN nuevo","Seis dígitos. Si lo olvidas, las cuentas no se pueden recuperar."],
     nuevo2:["Repite el PIN nuevo","Para confirmar que quedó bien."]}[cuFase];
   const v=$("#v-cuentas");
-  v.innerHTML=cuCabecera()+`<div class="card cu-candado" id="cuCandado">
+  v.innerHTML=cuCabecera()+`<div class="cu-candado" id="cuCandado">
     <div class="cu-escudo">${IC.candado}</div>
     <div class="h3">${T[0]}</div>
     <p class="sub${aviso?" mal":""}" id="cuSub" role="status">${escH(aviso||T[1])}</p>
@@ -2711,16 +2804,16 @@ montarDock();
    Mismo acceso que el resto de la familia: solo Google, sin registro por correo y contraseña.
    Nada pide datos a la base hasta que hay sesión. */
 function pantalla(p){document.body.dataset.p=p;}
-function loginError(msg){const e=$("#loginError");e.hidden=!msg;$("#loginErrorMsg").textContent=msg||"";}
+function loginError(msg){const e=$("#loginError");e.hidden=!msg;e.textContent=msg||"";}
 function mostrarApp(){pantalla("app");_go(curView);renderDock(true);}
 async function entrarConGoogle(){
   const b=$("#btnGoogle");loginError("");
   if(!nube)return loginError("No cargó el componente de conexión. Recarga la página.");
-  b.disabled=true;$("#btnGoogleTxt").textContent="Redirigiendo...";
+  b.disabled=true;
   /* A dónde vuelve Google: siempre a esta misma página (origen + ruta), nunca a algo que venga
      en la dirección. Supabase además solo acepta direcciones de su lista de permitidas. */
   const {error}=await nube.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname.replace(/index\.html$/,"")}});
-  if(error){b.disabled=false;$("#btnGoogleTxt").textContent="Entrar con Google";loginError(error.message||"Error al conectar con Google");}
+  if(error){b.disabled=false;loginError(error.message||"Error al conectar con Google");}
 }
 async function cerrarSesion(){
   closeSheet();clearTimeout(syncT);
@@ -2728,7 +2821,7 @@ async function cerrarSesion(){
   try{localStorage.removeItem(cacheKey());}catch(e){}
   USUARIO=null;S=estadoInicial();BASE=estadoInicial();
   try{await nube.auth.signOut({scope:"local"});}catch(e){}
-  $("#btnGoogle").disabled=false;$("#btnGoogleTxt").textContent="Entrar con Google";
+  $("#btnGoogle").disabled=false;
   pantalla("login");
 }
 /* Con sesión: primero sube lo que este dispositivo tenga pendiente, luego trae lo de la cuenta.
@@ -2823,7 +2916,6 @@ function ponerTema(claro){
   try{localStorage.setItem("stick:tema",claro?"claro":"oscuro");}catch(e){}
   renderDock(true);
 }
-$("#btnTemaLogin").onclick=()=>ponerTema(!document.documentElement.classList.contains("light"));
 $("#btnRecargar").onclick=()=>location.reload();
 $("#btnAjustes").onclick=()=>abrirAjustes();
 

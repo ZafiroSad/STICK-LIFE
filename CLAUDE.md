@@ -6,6 +6,24 @@
 - **Publicado el 2026-12-20**, con su visto bueno, y revisado en línea.
 - Caché del service worker: `sticklife-v9`.
 
+## v5.5.0 — pendientes dictados (2026-12-21)
+**Publicado el 2026-12-21.** Caché del service worker: `sticklife-v10`.
+- **Fuera los rótulos** «Tu constancia», «La mirada larga», «Tu carro» y «Tu bóveda». En Hoy se conserva la fecha.
+- **PIN de Cuentas sin tarjeta** (`cu-candado` sin clase `card`).
+- **Hábito nuevo sin «ideas de un toque»**; solo quedan en el estado vacío, cuando no hay ningún hábito.
+- **Orden arrastrando** desde el asa `.vd-asa` (o flechas del teclado) en «Tus hábitos»: `vdOrdenar`, `vdArmarOrden`. Se abre
+  con «Editar», también desde Hoy. Reemplaza al botón «Subir».
+- **Registro de gasolina a pantalla completa:** `openSheet(html, true)`, cifra de 52 px (lleva `!important` porque la regla
+  anti-zoom fija 16 px) y botones grandes. Lo usan `gasNuevo` y `gasEditar`.
+- **Tarjeta «Próximo tanqueo»** (`gasProximo`): con los últimos 8 registros estima fecha, kilometraje, km/día y costo por km.
+- **Verificado** en local a 375 px con datos ficticios. **Falta:** iPhone real (teclado y arrastre táctil) y ver subir el orden a Supabase.
+
+- **Logo nuevo: calendario de hábitos** (`LOGO.png` y los cuatro íconos; `tools/gen-icons.ps1` ahora los saca de `LOGO.png`). Elegido por el Señor Stick el 2026-12-21; regla de la familia: silueta blanca sólida como la de BUDGETS, a la mitad del lienzo. Fuente: `Downloads/logos-stick-apps/generar.py`. **Publicado el 2026-12-21.**
+
+## Flecha en la cabecera y login nuevo (UI SYSTEM §6 y §7, 2026-12-21)
+- La flecha de STICK INDUSTRIES va a la izquierda de la cabecera; los controles, a la derecha. Login de solo logo secundario, nombre y «Iniciar sesión» (sin botón de tema: sin elección guardada sigue al sistema, y `stick:tema` solo se escribe cuando él elige).
+- **Publicado el 2026-12-21** con el visto bueno del Señor Stick.
+
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
 **Versión y fecha:** v5.4.0 — 2026-12-16 (Cuentas: bóveda v5.2, grupos v5.3, cambio de PIN v5.4; ver abajo). Antes: v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
