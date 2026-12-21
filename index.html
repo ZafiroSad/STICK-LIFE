@@ -278,7 +278,7 @@ main{max-width:520px;margin:0 auto;padding:0 20px}
    un `fixed` con `backdrop-filter` se desprende durante el scroll rapido en
    Safari de iOS. */
 nav.dock{
-  position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;
+  position:fixed;bottom:16px;left:50%;
   transform:translate3d(-50%,0,0);will-change:transform;
   z-index:50;display:flex;align-items:center;gap:4px;
   padding:6px;border-radius:999px;
@@ -297,7 +297,7 @@ html.light nav.dock{
 @property --dl{syntax:'<length>';inherits:false;initial-value:0px}
 @property --dr{syntax:'<length>';inherits:false;initial-value:0px}
 .dock-capa{
-  position:absolute;inset:0;border-radius:999px;display:flex;align-items:center;gap:4px;padding:6px;
+  position:absolute;inset:0;z-index:2;border-radius:999px;display:flex;align-items:center;gap:4px;padding:6px;
   background:var(--tinta);color:var(--contratinta);pointer-events:none;
   clip-path:inset(6px var(--dr) 6px var(--dl) round 999px);
   transition:--dl var(--tl,.36s) var(--ease),--dr var(--tr,.36s) var(--ease);
@@ -414,10 +414,20 @@ html.light .fchip.sel{background:rgba(2,132,199,.12);border-color:rgba(2,132,199
   width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:22px 18px calc(28px + env(safe-area-inset-bottom));
   animation:scaleUp .32s var(--ease) both;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
 @media(min-width:560px){.overlay{align-items:center}.sheet{border-radius:var(--v-radio);max-height:88vh}}
-.sheet-grab{width:38px;height:4px;border-radius:999px;background:var(--zinc-700);margin:0 auto 16px}
+html.light .overlay:not(.completa){background:rgba(21,22,27,.40)}
+/* Salida (§11): la hoja baja y se desvanece. `--baja` es lo que ya la bajó el dedo. */
+.overlay.saliendo{display:flex;pointer-events:none;animation:velo-out .22s var(--suave) both}
+.overlay.saliendo .sheet{animation:hoja-out .22s var(--suave) both}
+@keyframes velo-out{from{opacity:1}to{opacity:0}}
+@keyframes hoja-out{to{opacity:0;transform:translateY(calc(var(--baja,0px) + 40px))}}
+.sheet-grab{width:38px;height:4px;border-radius:999px;background:var(--zinc-700);margin:0 auto 16px;position:relative;touch-action:none;cursor:grab}
+.sheet-grab::after{content:"";position:absolute;inset:-22px -110px -12px}
+.sheet-grab + .sheet-head{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.sheet,.overlay.saliendo .sheet{animation:none}}
 .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
 .close-x{width:32px;height:32px;border-radius:999px;background:var(--sup-2);border:none;color:var(--zinc-400);
-  cursor:pointer;font-size:18px;display:grid;place-items:center;flex:none;transition:.2s}
+  cursor:pointer;font-size:18px;display:grid;place-items:center;flex:none;transition:.2s;position:relative}
+.close-x::after{content:"";position:absolute;inset:-6px}
 
 
 /* ── Stat tiles nutrición ── */
@@ -539,8 +549,10 @@ body:not([data-p="app"]) #app,body:not([data-p="app"]) #dock{display:none}
 .hd-avatar:active{transform:scale(.95)}
 .hd-avatar .av{width:100%;height:100%;font-size:12px}
 @media (min-width:640px){ .hd-avatar{width:36px;height:36px} }
-.aj-fila{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;margin-bottom:8px;
-  border-radius:18px;background:var(--v-fondo-2);border:none;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--tinta);text-align:left}
+.aj-fila{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:12px 14px;margin-bottom:8px;
+  border-radius:var(--v-radio);background:var(--v-fondo-2);transition:transform .14s var(--ease);border:none;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--tinta);text-align:left}
+html.light .aj-fila,html.light .sheet .close-x{background:rgba(21,22,27,.05)}
+.aj-fila:active{transform:scale(.985)}
 .aj-fila .der{font-size:12px;font-weight:500;color:var(--zinc-500)}
 .aj-fila.salir{color:var(--rose,#fb7185);justify-content:flex-start}
 .aj-bloque{border-top:1px solid var(--linea);margin-top:18px;padding-top:14px}
@@ -1933,8 +1945,9 @@ function renderResumen(){
 const VIEWS=[["inicio","Hoy"],["habitos","Hábitos"],["gasolina","Gasolina"],["resumen","Resumen"],["cuentas","Cuentas"]];
 function pestanaDe(v){return VIEWS.some(x=>x[0]===v)?v:null;}
 Object.assign(IC,{
-  inicio:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  habitos:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14.5 17.5l2 2 4-4"/></svg>',
+  /* Símbolo de inicio de la familia STICK: cuatro cuadros 2×2 (§8). */
+  inicio:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.9" height="7.9" rx="2.4"/><rect x="13.1" y="3" width="7.9" height="7.9" rx="2.4"/><rect x="3" y="13.1" width="7.9" height="7.9" rx="2.4"/><rect x="13.1" y="13.1" width="7.9" height="7.9" rx="2.4"/></svg>',
+  habitos:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5l1.8 1.8L8 5M3 16.5l1.8 1.8L8 15M12 7h9M12 17h9"/></svg>',
   gasolina:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7z"/><path d="M15 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8.5L19 5"/></svg>',
   resumen:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   cuentas:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14 9l2 2"/></svg>',
@@ -2024,6 +2037,29 @@ function _go(v){
 }
 
 /* ---------- Sheet helpers ---------- */
+/* Abrir y cerrar una hoja (§11). `open` se quita al instante, porque otras partes lo leen para saber
+   si hay una hoja abierta; la clase `saliendo` la deja a la vista los 0,22 s que tarda en bajar. */
+function mostrarHoja(o){clearTimeout(o._t);const s=o.firstElementChild;s.style.cssText="";s.scrollTop=0;
+  o.classList.remove("saliendo");o.classList.add("open");}
+function ocultarHoja(o){if(!o.classList.contains("open"))return;
+  o.classList.remove("open");o.classList.add("saliendo");clearTimeout(o._t);
+  o._t=setTimeout(()=>{o.classList.remove("saliendo");o.firstElementChild.style.cssText="";},220);}
+/* Bajarla con el dedo desde el tirador o el título: pasados 90 px se cierra; si no, vuelve a su sitio. */
+["#overlay","#overlay2"].forEach(id=>{
+  const o=$(id),s=o.firstElementChild;let y0=null,baja=0;
+  s.addEventListener("pointerdown",e=>{
+    if(o.classList.contains("completa")||e.target.closest("button,input")||!e.target.closest(".sheet-grab,.sheet-grab + .sheet-head"))return;
+    y0=e.clientY;baja=0;s.style.animation="none";s.style.transition="none";s.setPointerCapture(e.pointerId);});
+  s.addEventListener("pointermove",e=>{if(y0===null)return;
+    baja=Math.max(0,e.clientY-y0);s.style.transform=`translateY(${baja}px)`;});
+  const soltar=()=>{if(y0===null)return;y0=null;
+    if(baja>90){s.style.setProperty("--baja",baja+"px");s.style.animation="";ocultarHoja(o);return;}
+    s.style.transition="transform .3s var(--ease)";s.style.transform="none";};
+  s.addEventListener("pointerup",soltar);s.addEventListener("pointercancel",soltar);
+});
+/* Escape cierra la de encima. */
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  if($("#overlay2").classList.contains("open"))closeSheet2();else if($("#overlay").classList.contains("open"))closeSheet();});
 /* `completa` = la hoja ocupa toda la pantalla (registro de gasolina). Su alto sigue a la parte
    visible: en iPhone el teclado tapa la página en vez de encogerla, y los botones quedarían debajo. */
 function altoVisible(){
@@ -2032,14 +2068,14 @@ function altoVisible(){
 }
 if(window.visualViewport){visualViewport.addEventListener("resize",altoVisible);visualViewport.addEventListener("scroll",altoVisible);}
 function openSheet(html,completa){$("#overlay").classList.toggle("completa",!!completa);if(completa)altoVisible();$("#sheet").onclick=null; /* el editor de hábitos delega aquí; no debe sobrevivir a su hoja */
-  $("#sheet").innerHTML=html;$("#overlay").classList.add("open");
+  $("#sheet").innerHTML=html;mostrarHoja($("#overlay"));
   $("#sheet").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet);}
-function closeSheet(){$("#overlay").classList.remove("open");}
+function closeSheet(){ocultarHoja($("#overlay"));}
 $("#overlay").onclick=e=>{if(e.target===$("#overlay"))closeSheet();};
 /* Segundo overlay apilado (confirmaciones y hojas abiertas desde otra hoja) */
-function openSheet2(html){$("#sheet2").innerHTML=html;$("#overlay2").classList.add("open");
+function openSheet2(html){$("#sheet2").innerHTML=html;mostrarHoja($("#overlay2"));
   $("#sheet2").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet2);}
-function closeSheet2(){$("#overlay2").classList.remove("open");}
+function closeSheet2(){ocultarHoja($("#overlay2"));}
 $("#overlay2").onclick=e=>{if(e.target===$("#overlay2"))closeSheet2();};
 
 /* Hojas reutilizables (reemplazan prompt()/confirm() nativos) */
@@ -2785,7 +2821,7 @@ function abrirAjustes(){
       <input type="file" id="ajFile" accept="application/json,.json" style="display:none"></div>
     <div class="aj-bloque">
       <button class="aj-fila salir" id="ajSalir">Cerrar sesión</button></div>
-    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.4.0</p>`);
+    <p class="label-mono" style="text-align:center;margin-top:14px;color:var(--zinc-600)">STICK LIFE · v5.6.0</p>`);
   $("#ajTema").onclick=()=>{const c=!document.documentElement.classList.contains("light");ponerTema(c);
     $("#ajTema").firstElementChild.textContent="Tema "+(c?"claro":"oscuro");};
   $("#ajExp").onclick=exportData;

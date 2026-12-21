@@ -6,6 +6,17 @@
 - **Publicado el 2026-12-20**, con su visto bueno, y revisado en línea.
 - Caché del service worker: `sticklife-v9`.
 
+## v5.6.0 — dock, inicio y hojas como BUDGETS (2026-12-21)
+**Publicado el 2026-12-21** con el visto bueno del Señor Stick. Caché del service worker: `sticklife-v12`.
+- **Dock** a 16 px del borde, sin sumar el área segura (UI SYSTEM §8). La capa clara lleva `z-index:2`: los botones quedaban encima
+  y el ícono activo se veía gris sobre la píldora blanca.
+- **Hoy** usa el símbolo de inicio (cuatro cuadros 2×2). **Hábitos** pasó a una lista con vistos: su ícono anterior también eran
+  cuadros y los dos juntos se confundían.
+- **Todas las hojas** (`mostrarHoja`, `ocultarHoja`) bajan al cerrarse, se arrastran desde el tirador o el título (más de 90 px) y
+  se cierran con Escape. Filas de ajustes con radio 14 y mínimo 48 px; en claro, velo al 40 %.
+- Íconos de instalación aplanados a `#1E1F1F` y con dirección `?v=6` (esto sí está publicado).
+- **Verificado** en local con datos ficticios y la red bloqueada, a 320, 375 y 1280 px. Falta un iPhone real.
+
 ## v5.5.0 — pendientes dictados (2026-12-21)
 **Publicado el 2026-12-21.** Caché del service worker: `sticklife-v10`.
 - **Fuera los rótulos** «Tu constancia», «La mirada larga», «Tu carro» y «Tu bóveda». En Hoy se conserva la fecha.
