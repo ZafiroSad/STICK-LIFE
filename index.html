@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#070708">
+<meta name="theme-color" content="#1e1f1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="STICK LIFE">
@@ -32,10 +32,10 @@
 :root{
   /* v3 «Negro puro» (STICK UI SYSTEM, 2026-11-14) en OSCURO: negro real, grises neutros de sistema
      de Apple y colores de sistema de iOS. Mismos nombres que la escala zinc; el claro no cambió. */
-  --bg:#070708; --bg-2:#0c0d10; --bg-3:#050506;
-  --zinc-950:#000000; --zinc-900:#1c1c1e; --zinc-850:#242426; --zinc-800:#2c2c2e;
-  --zinc-750:#343436; --zinc-700:#3a3a3c; --zinc-650:#444446; --zinc-600:#58585c;
-  --zinc-550:#6c6c70; --zinc-500:#8e8e93; --zinc-450:#a1a1a6; --zinc-400:#b4b4b9;
+  --bg:#1e1f1f; --bg-2:#252626; --bg-3:#191a1a;
+  --zinc-950:#000000; --zinc-900:#272828; --zinc-850:#2e2f2f; --zinc-800:#3a3b3b;
+  --zinc-750:#424343; --zinc-700:#4a4b4b; --zinc-650:#545555; --zinc-600:#6c6d6d;
+  --zinc-550:#828383; --zinc-500:#9c9d9d; --zinc-450:#a9aaaa; --zinc-400:#b4b4b9;
   --zinc-350:#c1c1c6; --zinc-300:#cfcfd4; --zinc-200:#e0e0e5; --zinc-100:#ededf2;
   --tinta:#ffffff; --contratinta:#000000;
   --emerald:#30d158; --rose:#ff375f; --amber:#ffd60a; --amber-250:#fddf6e; --sky:#0a84ff;
@@ -56,22 +56,19 @@
   --glow-loss:0 0 0 transparent;
   --glow-amber:0 0 0 transparent;
 
-  /* v3: en oscuro la tarjeta es una placa opaca #1c1c1e sin borde, filo ni sombra (como Wallet).
-     Los nombres --v-* se conservan porque todo el CSS los consume; el claro trae su vidrio. */
+  /* v6 «Grafito STICK»: tarjeta de vidrio con tinte neutro sobre el grafito del logo (#1E1F1F).
+     La capa gris va como degradado: un color suelto solo vale en la última capa. */
+  --v-radio:14px;  /* radio de tarjeta en toda la familia */
   /* v4 «Grafito con luz» (2026-12-14): vidrio ahumado, el mismo material del claro. */
-  --v-fondo:linear-gradient(180deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.035) 100%);
+  --v-fondo:linear-gradient(rgba(128,128,128,.10),rgba(128,128,128,.10)),linear-gradient(180deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,.015) 100%);
   --v-fondo-2:rgba(255,255,255,.085);  /* superficie dentro de otra superficie */
-  --v-solido:linear-gradient(180deg,#1d1e22 0%,#151619 100%);  /* lo mismo, opaco */
-  --v-borde:rgba(255,255,255,.07);
-  --v-blur:blur(16px) saturate(125%);
-  --v-filo:inset 0 1px 0 0 rgba(255,255,255,.11);
+  --v-solido:linear-gradient(180deg,#2b2c2c 0%,#252626 100%);  /* lo mismo, opaco */
+  --v-borde:rgba(255,255,255,.09);
+  --v-blur:blur(18px) saturate(130%);
+  --v-filo:inset 0 1px 0 0 rgba(255,255,255,.13);
   --v-sombra:0 26px 60px -34px rgba(0,0,0,.95);
   --linea:rgba(255,255,255,.085); --linea-fuerte:rgba(255,255,255,.18);
 
-  /* Masas del campo: en oscuro no hay campo (no se pintan ni se animan, ver más abajo) */
-  --masa-1:hsl(214 46% 56% / .22); --masa-2:hsl(32 60% 56% / .13);
-  --masa-3:hsl(214 30% 50% / .14); --masa-4:hsl(32 30% 50% / .08);
-  --masa-op:1; --grano-op:.05;
 
   /* Superficies internas (filas, celdas, chips dentro de una tarjeta): un escalón de gris. */
   --sup:rgba(255,255,255,.085);
@@ -82,30 +79,26 @@
 /* ── MODO CLARO (obligatorio en toda app de la familia — STICK_UI_SYSTEM.md 10) ── */
 html.light{
   color-scheme:light;
-  --bg:#f1f2f5; --bg-2:#fafbfc; --bg-3:#e7e9ee;
-  --zinc-950:#ffffff; --zinc-900:#f4f5f7; --zinc-850:#eceef1; --zinc-800:#e3e5ea;
-  --zinc-750:#d8dbe1; --zinc-700:#cfd2da; --zinc-650:#c1c5cf; --zinc-600:#9ba0ad;
+  --bg:#f4f4f2; --bg-2:#fafaf9; --bg-3:#eaeae7;
+  --zinc-950:#ffffff; --zinc-900:#f5f5f3; --zinc-850:#ededeb; --zinc-800:#e4e4e1;
+  --zinc-750:#dadad7; --zinc-700:#d0d0cd; --zinc-650:#c1c5cf; --zinc-600:#9ba0ad;
   --zinc-550:#878d9b; --zinc-500:#6f7583; --zinc-450:#5d6270; --zinc-400:#4b505d;
   --zinc-350:#434854; --zinc-300:#383d48; --zinc-200:#2a2e39; --zinc-100:#1d1f26;
   --tinta:#15161b; --contratinta:#ffffff;
   --emerald:#059669; --rose:#e11d48; --amber:#d97706; --amber-250:#92400e; --sky:#0284c7;
 
-  --v-fondo:linear-gradient(148deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.62) 44%,rgba(255,255,255,.78) 100%);
+  --v-fondo:linear-gradient(180deg,#ffffff 0%,rgba(255,255,255,.82) 100%);
   --v-fondo-2:rgba(255,255,255,.70);
-  --v-solido:linear-gradient(148deg,rgba(255,255,255,.94),rgba(250,251,252,.90) 44%,rgba(255,255,255,.94));
-  --v-blur:blur(16px) saturate(175%);
-  --v-borde:rgba(21,22,27,.10);
-  --v-filo:inset 0 1px 0 rgba(255,255,255,.90),inset 0 -1px 0 rgba(21,22,27,.045),
-           inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(21,22,27,.03);
-  --v-sombra:0 18px 46px -24px rgba(21,22,27,.30);
+  --v-solido:linear-gradient(180deg,#ffffff 0%,#fafaf9 100%);
+  --v-blur:blur(18px) saturate(130%);
+  --v-borde:rgba(21,22,27,.08);
+  --v-filo:inset 0 1px 0 0 rgba(255,255,255,.9);
+  --v-sombra:0 22px 50px -32px rgba(20,22,30,.45);
   --linea:rgba(21,22,27,.10); --linea-fuerte:rgba(21,22,27,.24);
 
   --glow-gain:0 0 5px rgba(5,150,105,.3);
   --glow-loss:0 0 5px rgba(225,29,72,.28);
   --glow-amber:0 0 5px rgba(180,120,10,.32);
-  --masa-1:hsl(214 42% 62% / .20); --masa-2:hsl(32 56% 64% / .17);
-  --masa-3:hsl(28 34% 58% / .14);  --masa-4:hsl(196 40% 60% / .14);
-  --masa-op:.70; --grano-op:.030;
 
   --sup:rgba(255,255,255,.72);
   --sup-2:rgba(255,255,255,.92);
@@ -121,27 +114,8 @@ body{
 }
 
 /* ── EL CAMPO — lo que sustituye al fondo plano (STICK_UI_SYSTEM.md 4.0) ── */
-.campo{position:fixed;inset:-420px 0;z-index:0;pointer-events:none;overflow:hidden;will-change:transform;
-  background:radial-gradient(120% 70% at 50% -18%,#23262d 0%,transparent 62%),
-             linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 55%,var(--bg-3) 100%)}
-html.light .campo{background:radial-gradient(130% 85% at 50% -12%,rgba(21,22,27,.045),transparent 62%),
-             linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 48%,var(--bg-3) 100%)}
-/* Solo se anima translate: animar scale re-rasteriza el desenfoque en cada cuadro */
-.masa{position:absolute;border-radius:50%;filter:blur(72px);opacity:var(--masa-op);
-  will-change:transform;contain:strict}
-.m1{width:66vmax;height:66vmax;left:-20vmax;top:-16vmax;
-  background:radial-gradient(circle,var(--masa-1),transparent 68%);animation:derivaA 52s var(--suave) infinite}
-.m2{width:56vmax;height:56vmax;right:-18vmax;top:6vmax;
-  background:radial-gradient(circle,var(--masa-2),transparent 66%);animation:derivaB 64s var(--suave) infinite}
-.m3{width:74vmax;height:74vmax;left:10vmax;bottom:-32vmax;
-  background:radial-gradient(circle,var(--masa-3),transparent 68%);animation:derivaC 70s var(--suave) infinite}
-.m4{width:46vmax;height:46vmax;right:4vmax;bottom:-10vmax;
-  background:radial-gradient(circle,var(--masa-4),transparent 66%);animation:derivaB 58s var(--suave) infinite reverse}
-@keyframes derivaA{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(9vmax,7vmax,0)}}
-@keyframes derivaB{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-11vmax,9vmax,0)}}
-@keyframes derivaC{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(8vmax,-8vmax,0)}}
-.grano{position:absolute;inset:0;opacity:var(--grano-op);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E")}
+/* v6: color plano. Las .masa y el .grano que haya en el marcado quedan sin estilo a propósito. */
+.campo{position:fixed;inset:-420px 0;z-index:0;pointer-events:none;background:var(--bg)}
 .lienzo{position:relative;z-index:1}
 
 /* ── Toggle de modo claro (obligatorio, 10) ── */
@@ -193,7 +167,7 @@ button,input,select,textarea{font-family:inherit}
 /* ── Tarjetas ── */
 .card{
   background:var(--v-fondo);backdrop-filter:var(--v-blur);-webkit-backdrop-filter:var(--v-blur);
-  border-radius:26px;border:1px solid var(--v-borde);
+  border-radius:var(--v-radio);border:1px solid var(--v-borde);
   box-shadow:var(--v-filo),var(--v-sombra);
   transition:border-color .45s var(--ease),box-shadow .45s var(--ease),transform .45s var(--ease);
 }
@@ -348,7 +322,7 @@ html.light nav.dock{
 nav.riel{
   position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:50;
   display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:999px;
-  background:rgba(28,28,30,.72);backdrop-filter:blur(40px) saturate(180%);
+  background:rgba(37,38,38,.72);backdrop-filter:blur(40px) saturate(180%);
   -webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(255,255,255,.09);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -1px 0 rgba(0,0,0,.2),
     0 16px 48px rgba(0,0,0,.55),0 4px 16px rgba(0,0,0,.3);
@@ -379,13 +353,10 @@ body:not([data-p="app"]) nav.riel{display:none}
 @media (max-width:767px){ nav.riel{display:none} }
 @media (min-width:768px){ nav.dock{display:none} #app{padding-left:92px;padding-bottom:48px} }
 
-/* El campo se detiene cuando la app no se ve (§17.8 bis) */
-html.en-reposo .masa{animation-play-state:paused}
 /* En pantallas pequeñas el vidrio se pinta opaco: sin `backdrop-filter` el desplazamiento no se traba */
 @media (max-width:900px){
   .card,.btn-tema,.btn-secondary,.icon-btn{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
   .card{background:var(--v-solido)}
-  .masa{filter:blur(56px)}
 }
 
 .notice{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:16px;margin-top:14px;cursor:pointer;
@@ -439,10 +410,10 @@ html.light .fchip.sel{background:rgba(2,132,199,.12);border-color:rgba(2,132,199
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   display:none;align-items:flex-end;justify-content:center;padding:0}
 .overlay.open{display:flex;animation:fade-in .2s ease both}
-.sheet{background:var(--bg-2);border:1px solid var(--v-borde);border-radius:24px 24px 0 0;
+.sheet{background:var(--bg-2);border:1px solid var(--v-borde);border-radius:var(--v-radio) var(--v-radio) 0 0;
   width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:22px 18px calc(28px + env(safe-area-inset-bottom));
   animation:scaleUp .32s var(--ease) both;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
-@media(min-width:560px){.overlay{align-items:center}.sheet{border-radius:24px;max-height:88vh}}
+@media(min-width:560px){.overlay{align-items:center}.sheet{border-radius:var(--v-radio);max-height:88vh}}
 .sheet-grab{width:38px;height:4px;border-radius:999px;background:var(--zinc-700);margin:0 auto 16px}
 .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
 .close-x{width:32px;height:32px;border-radius:999px;background:var(--sup-2);border:none;color:var(--zinc-400);
@@ -451,7 +422,7 @@ html.light .fchip.sel{background:rgba(2,132,199,.12);border-color:rgba(2,132,199
 
 /* ── Stat tiles nutrición ── */
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:rgba(255,255,255,.045);border:1px solid var(--v-borde);border-radius:20px;padding:16px}
+.stat{background:rgba(255,255,255,.045);border:1px solid var(--v-borde);border-radius:var(--v-radio);padding:16px}
 html.light .stat{background:rgba(255,255,255,.72)}
 .stat .sv{font-size:26px;font-weight:800;color:var(--tinta);letter-spacing:-.02em}
 .stat .sv small{font-size:13px;font-weight:700;color:var(--zinc-500);margin-left:3px}
@@ -751,7 +722,7 @@ html.light .vd-row{background:rgba(255,255,255,.72)}
 @media (prefers-reduced-motion:reduce){ .vd-rank .br i{animation:none} }
 
 /* ════════════════════════════════════════════════════════════════════
-   OSCURO v4 «Grafito con luz» (2026-12-14, desde STICK UI SYSTEM §25)
+   OSCURO v6 «Grafito STICK» (2026-12-20, desde STICK UI SYSTEM §25)
    Los tokens de :root hacen casi todo; esto ajusta las piezas con color
    escrito a mano. Solo en oscuro: el claro no se toca.
    ════════════════════════════════════════════════════════════════════ */
@@ -766,12 +737,12 @@ html:not(.light) .vd-seg{background:var(--v-fondo)}
 html:not(.light) .vd-seg.mini{background:var(--v-fondo-2)}
 html:not(.light) .card .vd-seg.mini,html:not(.light) .sheet .vd-seg.mini{background:var(--v-fondo-2)}
 /* Dock y hojas: lo que se monta encima es opaco (.panel-solido del núcleo) */
-html:not(.light) nav.dock{background:rgba(28,28,30,.72);border-color:rgba(255,255,255,.09)}
+html:not(.light) nav.dock{background:rgba(37,38,38,.72);border-color:rgba(255,255,255,.09)}
 html:not(.light) .sheet{background:var(--v-solido);border-color:var(--v-borde)}
 html:not(.light) .sheet .vd-row,html:not(.light) .sheet .stat,
 html:not(.light) .card .stat,html:not(.light) .card .vd-row{background:var(--v-fondo-2)}
 @media (max-width:900px){
-  html:not(.light) nav.dock{background:rgba(28,28,30,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
+  html:not(.light) nav.dock{background:rgba(37,38,38,.94);backdrop-filter:none;-webkit-backdrop-filter:none}
   html:not(.light) .vd-row,html:not(.light) .stat{background:var(--v-solido)}
   html:not(.light) .card .stat,html:not(.light) .card .vd-row{background:var(--v-fondo-2)}
 }

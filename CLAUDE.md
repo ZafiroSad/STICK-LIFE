@@ -1,5 +1,11 @@
 # STICK LIFE (antes STICK FIT) — Bitácora del proyecto
 
+## Fondo grafito STICK (UI SYSTEM v6, 2026-12-20) — manda sobre lo anterior
+- **Regla del Señor Stick:** `#1E1F1F`, el fondo del logo de STICK INDUSTRIES, es el fondo de la app en oscuro **y el de su
+  ícono**. Claro: `#F4F4F2`. Tarjetas de vidrio neutro con radio 14 px, en los dos modos. Sin luces ni masas en el fondo.
+- Hecho en la rama local `grafito-stick`; **sin publicar** hasta su visto bueno.
+- Caché del service worker: `sticklife-v9`.
+
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** Panel de vida personal PWA (antes STICK FIT): hábitos diarios con conteo por toques y mapa anual, y registro y métricas de gasolina. Desde v5.0 pide inicio de sesión (Google) y guarda en Supabase.
 **Versión y fecha:** v5.4.0 — 2026-12-16 (Cuentas: bóveda v5.2, grupos v5.3, cambio de PIN v5.4; ver abajo). Antes: v5.1.0 — 2026-12-14 (v4 del UI SYSTEM, riel y dock por recorte; publicada con el push del encargo «apps a la v4»). La v5.0.0 se publicó antes (`d475dd7`, push autorizado por el Señor Stick el 2026-12-14) y probada en vivo en `https://zafirosad.github.io/STICK-LIFE/`.
