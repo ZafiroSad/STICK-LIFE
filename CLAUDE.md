@@ -1,6 +1,6 @@
 # STICK LIFE (antes STICK FIT) — Bitácora del proyecto
 
-## v5.7.0 — vista de iPad y computador (UI SYSTEM §5.5, 2026-12-21) — local, sin publicar
+## v5.7.0 — vista de iPad y computador (UI SYSTEM §5.5, 2026-12-21) — publicada con su visto bueno
 Caché del service worker: `sticklife-v13`. Todo en `index.html`, en el bloque CSS «Vista de iPad y computador» al final del `<style>`. El celular (<768 px) no cambia.
 - **Ancho:** desde 768 px el contenido deja la columna de 520 px. Ocupa todo el ancho con 32 px a cada lado, y desde 1024 px tiene un tope de 1440 px.
 - **Cifras clave** (`.stat-grid` de Resumen y Gasolina): una sola tarjeta con divisores; la primera cifra va más grande.
