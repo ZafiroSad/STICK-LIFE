@@ -47,7 +47,7 @@ Caché del service worker: `sticklife-v13`. Todo en `index.html`, en el bloque C
 - **Tarjeta «Próximo tanqueo»** (`gasProximo`): con los últimos 8 registros estima fecha, kilometraje, km/día y costo por km.
 - **Verificado** en local a 375 px con datos ficticios. **Falta:** iPhone real (teclado y arrastre táctil) y ver subir el orden a Supabase.
 
-- **Logo nuevo: calendario de hábitos** (`LOGO.png` y los cuatro íconos; `tools/gen-icons.ps1` ahora los saca de `LOGO.png`). Elegido por el Señor Stick el 2026-12-21; regla de la familia: silueta blanca sólida como la de BUDGETS, a la mitad del lienzo. Fuente: `Downloads/logos-stick-apps/generar.py`. **Publicado el 2026-12-21.**
+- **Logo nuevo: calendario de hábitos** (`LOGO.png` y los cuatro íconos; `tools/gen-icons.ps1` ahora los saca de `LOGO.png`). Elegido por el Señor Stick el 2026-12-21; regla de la familia: silueta blanca sólida como la de BUDGETS, a la mitad del lienzo. Fuente: `05. STICK INDUSTRIES/99. MARCA/08. PROPUESTAS/01. LOGOS APPS/generar.py`. **Publicado el 2026-12-21.**
 
 ## Flecha en la cabecera y login nuevo (UI SYSTEM §6 y §7, 2026-12-21)
 - **Login «Editorial» (2026-12-21, elegido por el Señor Stick entre tres propuestas; manda sobre la línea de abajo en cuanto al login):**
